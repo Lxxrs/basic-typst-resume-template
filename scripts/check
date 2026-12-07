@@ -31,8 +31,16 @@ def main() -> None:
         project = temporary / "project"
         shutil.copytree(bundle / template["path"], project)
         entrypoint = project / template["entrypoint"]
-        if f'"{spec}"' not in entrypoint.read_text(encoding="utf-8"):
+        # Every import of the package in the template names this version.
+        imports = [
+            (path.relative_to(project).as_posix(), version)
+            for path in sorted(project.rglob("*.typ"))
+            for version in re.findall(rf'"@preview/{re.escape(package["name"])}:([^"]*)"', path.read_text(encoding="utf-8"))
+        ]
+        if not imports:
             raise ValueError(f"starter template must import {spec}")
+        if wrong := [f"{path} imports {version}" for path, version in imports if version != package["version"]]:
+            raise ValueError(f"starter template must import {spec}, but " + ", ".join(wrong))
 
         # The default template does not use the bundled ORCID asset.
         orcid = project / "orcid-check.typ"
@@ -41,7 +49,24 @@ def main() -> None:
             '#show: resume.with(author: "Package Check", orcid: "0000-0002-1825-0097")\n',
             encoding="utf-8",
         )
-        for name, source in (("template", entrypoint), ("orcid", orcid)):
+        # Each language is a file in src/lang/, which src/i18n.typ also lists
+        # (Typst can't list a folder): the two must name the same languages.
+        codes = sorted(path.stem for path in (bundle / "src/lang").glob("*.toml"))
+        listed = re.search(r"#let languages = \(([^)]*)\)", (bundle / "src/i18n.typ").read_text(encoding="utf-8"))
+        if listed is None or sorted(re.findall(r'"([^"]+)"', listed.group(1))) != codes:
+            raise ValueError(f"`languages` in src/i18n.typ must list the files in src/lang/: {', '.join(codes)}")
+
+        sources = {"template": entrypoint, "orcid": orcid}
+        # The template once more in every other language, by its `lang: "en",`.
+        main = entrypoint.read_text(encoding="utf-8")
+        if main.count('lang: "en",') != 1:
+            raise ValueError('the starter template must set `lang: "en",` once')
+        for code in codes:
+            if code != "en":
+                variant = project / f"main-{code}.typ"
+                variant.write_text(main.replace('lang: "en",', f'lang: "{code}",'), encoding="utf-8")
+                sources[f"template-{code}"] = variant
+        for name, source in sources.items():
             result = subprocess.run(
                 [compiler, "compile", "--root", str(project), "--package-path", str(packages),
                  "--package-cache-path", str(temporary / "cache"), "--ignore-system-fonts",
