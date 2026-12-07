@@ -148,6 +148,31 @@
   }
 }
 
+// The words the package prints itself, by language (the resume's `lang`).
+// Other languages get English. Months follow each language's usual
+// abbreviations: German with the Duden periods, Indonesian as in KBBI.
+#let translations = (
+  en: (
+    gpa: "GPA",
+    photo: "Photo of ",
+    present: "Present",
+    months: ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
+  ),
+  de: (
+    gpa: "Note",
+    photo: "Foto von ",
+    present: "heute",
+    months: ("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."),
+  ),
+  id: (
+    gpa: "IPK",
+    photo: "Foto ",
+    present: "Sekarang",
+    months: ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"),
+  ),
+)
+#let translation(lang) = translations.at(lang, default: translations.en)
+
 #let resume(
   author: "",
   jobtitle: "",
@@ -350,7 +375,13 @@
           radius: photo-size / 2,
           clip: true,
           stroke: 1pt + rgb(accent-color),
-          image(profile-image, width: photo-size, height: photo-size, fit: "cover", alt: "Photo of " + author),
+          image(
+            profile-image,
+            width: photo-size,
+            height: photo-size,
+            fit: "cover",
+            alt: translation(lang).photo + author,
+          ),
         ),
       )
     })
@@ -393,22 +424,48 @@
   ]
 }
 
+// A date in the resume's language: a datetime or "YYYY-MM" becomes month and
+// year ("Aug 2023", "Aug. 2023", "Agu 2023"), and "present" (any case) the
+// word for an ongoing role. Other text, like "Summer 2024", stays as typed.
+#let iso-month = regex("^(\\d{4})-(0[1-9]|1[0-2])$")
+#let localized-date(date) = type(date) == datetime or lower(date) == "present" or date.match(iso-month) != none
+#let format-date(date, words) = {
+  if type(date) == datetime { return words.months.at(date.month() - 1) + " " + str(date.year()) }
+  if lower(date) == "present" { return words.present }
+  let iso = date.match(iso-month)
+  if iso == none { return date }
+  let (year, month) = iso.captures.map(int)
+  words.months.at(month - 1) + " " + str(year)
+}
+
 // Cannot just use normal -- ligature because ligatures are disabled for good reasons
 #let dates-helper(
   start-date: "",
   end-date: "",
 ) = {
-  if start-date == "" {
-    end-date
+  // Replace em dash with en dash but keep spaces otherwise it looks pretty cramped.
+  let join(start, end) = if start == "" { end } else { start + " " + sym.dash.en + " " + end }
+  if localized-date(start-date) or localized-date(end-date) {
+    context {
+      let words = translation(text.lang)
+      join(if start-date == "" { "" } else { format-date(start-date, words) }, format-date(end-date, words))
+    }
   } else {
-    // Replace em dash with en dash but keep spaces otherwise it looks pretty cramped.
-    start-date + " " + sym.dash.en + " " + end-date
+    // Plain text stays a string, as before.
+    join(start-date, end-date)
   }
 }
 
 // The GPA follows the degree on its line, e.g. "Bachelor of Science, GPA: 3.9/4.0".
 #let degree-with-gpa(degree, gpa) = {
-  if gpa == "" { degree } else if degree == "" [GPA: #gpa] else [#degree, GPA: #gpa]
+  if gpa == "" {
+    degree
+  } else {
+    context {
+      let label = translation(text.lang).gpa
+      if degree == "" [#label: #gpa] else [#degree, #label: #gpa]
+    }
+  }
 }
 
 // Section components below

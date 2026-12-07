@@ -28,6 +28,8 @@
   accent-color: "#26428b",
   link-color: "#26428b",
   font: "New Computer Modern",
+  // "de" (German) or "id" (Indonesian) translates the dates and the GPA label.
+  lang: "en",
   paper: "us-letter",
   margin: 0.5in,
   author-position: left,
@@ -60,7 +62,7 @@
 #edu(
   institution: "Harvey Mudd College",
   location: "Claremont, CA",
-  dates: dates-helper(start-date: "Aug 2023", end-date: "May 2027"),
+  dates: dates-helper(start-date: "2023-08", end-date: "2027-05"),
   degree: "Bachelor's of Science, Computer Science and Mathematics",
 
   // Uncomment the line below if you want edu formatting to be consistent with everything else
@@ -75,7 +77,7 @@
   title: "Subatomic Shepherd and Caffeine Connoisseur",
   location: "Atomville, CA",
   company: "Microscopic Circus, Schrodinger's University",
-  dates: dates-helper(start-date: "May 2024", end-date: "Present"),
+  dates: dates-helper(start-date: "2024-05", end-date: "present"),
 )
 - Played God with tiny molecules, making them dance to uncover the secrets of the universe
 - Convinced high-performance computers to work overtime without unions, reducing simulation time by 50%
@@ -85,7 +87,7 @@
   title: "AI Wrangler and Code Ninja",
   location: "Silicon Mirage, CA",
   company: "Organic Stupidity Startup",
-  dates: dates-helper(start-date: "Dec 2023", end-date: "Mar 2024"),
+  dates: dates-helper(start-date: "2023-12", end-date: "2024-03"),
 )
 - Taught robots to predict when (and how much!) humans will empty their wallets at the doctor's office
 - Developed HIPAA-compliant digital signatures, because doctors' handwriting wasn't illegible enough already
@@ -95,7 +97,7 @@
   title: "Digital Playground Architect",
   location: "The Cloud",
   company: "Pixels & Profit Interactive",
-  dates: dates-helper(start-date: "Jun 2020", end-date: "May 2023"),
+  dates: dates-helper(start-date: "2020-06", end-date: "2023-05"),
 )
 - Scaled user base from 10 to 2000+, accidentally becoming a small wealthy nation in the process
 - Crafted Bash scripts so clever they occasionally made other engineers weep with joy
@@ -106,7 +108,7 @@
   title: "Code Conjurer Intern",
   location: "Silicon Suburb, CA",
   company: "Bits & Bytes Consulting",
-  dates: dates-helper(start-date: "Jun 2022", end-date: "Aug 2022"),
+  dates: dates-helper(start-date: "2022-06", end-date: "2022-08"),
 )
 - Developed a cross-platform mobile app that turned every user into a potential paparazzi
 - Led a security overhaul, heroically saving the company from the menace of "password123"
@@ -118,7 +120,7 @@
   // Role is optional
   role: "Maintainer",
   // Dates is optional
-  dates: dates-helper(start-date: "Nov 2023", end-date: "Present"),
+  dates: dates-helper(start-date: "2023-11", end-date: "present"),
   // URL is also optional
   url: "hyperschedule.io",
 )
@@ -130,7 +132,7 @@
 
 // #extracurriculars(
 //   activity: "Capture The Flag Competitions",
-//   dates: dates-helper(start-date: "Jan 2021", end-date: "Present"),
+//   dates: dates-helper(start-date: "2021-01", end-date: "present"),
 // )
 // - Founder of Les Amateurs (#link("https://amateurs.team")[amateurs.team]), currently ranked \#4 US, \#33 global on CTFTime (2023: \#4 US, \#42 global)
 // - Organized AmateursCTF 2023 and 2024, with 1000+ teams solving at least one challenge and \$2000+ in cash prizes
