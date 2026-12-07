@@ -19,23 +19,22 @@
 // A profile on a site with a fixed address, e.g. base "github.com/". Takes a
 // bare username or ID ("stuxf"), or any address on the site ("github.com/stuxf",
 // with or without https:// or www.), and shows the address without the scheme.
-#let profile-item(value, base, prefix: none) = {
+#let profile-item(value, base) = {
   if value == "" { return none }
   let address = strip-scheme(value)
   let domain = lower(base.split("/").first())
   let folded = lower(address).trim("www.", at: start, repeat: false)
   let on-site = folded == domain or folded.starts-with(domain + "/")
   if not on-site { address = base + address.trim("@", at: start, repeat: false) }
-  link(
-    if on-site { web-url(value) } else { "https://" + address },
-    if prefix == none { address } else [#prefix#address],
-  )
+  link(if on-site { web-url(value) } else { "https://" + address }, address)
 }
 
-// A profile on a self-hosted site (Forgejo, Gitea), so the address is needed.
-#let self-hosted-item(value) = {
+// A web address, e.g. a personal website or a profile on a self-hosted site
+// (Forgejo). Shown without https:// and a trailing "/", while the link
+// carries the full address.
+#let web-link(value) = {
   if value == "" { return none }
-  link(web-url(value), strip-scheme(value))
+  link(web-url(value), strip-scheme(value).trim("/", at: end))
 }
 
 // A Mastodon account: @user@server, user@server or server/@user.
@@ -71,50 +70,82 @@
   link("https://matrix.to/#/" + id, id)
 }
 
-// A service whose profile address isn't readable, shown as "Label: ID".
-#let labeled-item(label, id, url) = link(url, label + ": " + id)
+// A service whose profile address isn't readable, shown as "Label: ID", or
+// as the ID alone when labeled is false (an icon then names the service).
+#let label-text(label, id, labeled) = if labeled { label + ": " + id } else { id }
+#let labeled-item(label, id, url, labeled: true) = link(url, label-text(label, id, labeled))
 
 // A Google Scholar profile: the user ID, or the profile address containing user=ID.
-#let google-scholar-item(value) = {
+#let google-scholar-item(value, labeled: true) = {
   if value == "" { return none }
   let id = if value.contains("user=") { value.split("user=").at(1).split("&").first() } else { value }
-  labeled-item("Google Scholar", id, "https://scholar.google.com/citations?user=" + id)
+  labeled-item("Google Scholar", id, "https://scholar.google.com/citations?user=" + id, labeled: labeled)
 }
 
 // A Threema ID, or its threema.id address.
-#let threema-item(value) = {
+#let threema-item(value, labeled: true) = {
   if value == "" { return none }
   let id = strip-scheme(value)
   if lower(id).starts-with("threema.id/") { id = id.slice("threema.id/".len()) }
-  labeled-item("Threema", id, "https://threema.id/" + id)
+  labeled-item("Threema", id, "https://threema.id/" + id, labeled: labeled)
 }
 
 // A Signal or Discord username, shown as plain text. Neither link can be built
-// from the username, so a link can be passed along: ("name", "https://...").
-#let messenger-item(label, value) = {
+// from the username, so a link can be passed along: ("name", "https://..."),
+// and the username shows with the link behind it.
+#let messenger-item(label, value, labeled: true) = {
   if value == "" { return none }
   if type(value) == array {
     assert(
       value.len() == 2 and value.all(part => type(part) == str),
       message: lower(label) + " must be a username or (username, link), got: " + repr(value),
     )
-    labeled-item(label, value.at(0), value.at(1))
+    labeled-item(label, value.at(0), value.at(1), labeled: labeled)
   } else {
-    label + ": " + value
+    label-text(label, value, labeled)
   }
 }
 
-// The icon of a contact field, followed by a small gap.
-// The icons in assets/icons/ are Font Awesome Free (CC BY 4.0), drawn in the
-// given color; ORCID keeps its official icon; none leaves the slot empty.
-#let contact-icon(name, color) = {
-  let icon = if name == "orcid" {
-    image("assets/orcid.svg", height: 0.8em, alt: "ORCID iD")
-  } else {
-    let svg = read("assets/icons/" + name + ".svg").replace("currentColor", color.to-hex())
-    image(bytes(svg), format: "svg", height: 0.8em, alt: name)
+// With icons, contact items are separated by a drawn bar with contact-gap on
+// each side, instead of the text "|".
+#let contact-gap = 0.5em
+#let contact-bar = 0.04em
+#let contact-separator = context [#h(contact-gap)#box(
+    baseline: 0.25em,
+    width: contact-bar,
+    height: 1em,
+    fill: text.fill,
+  )#h(contact-gap)#text(spacing: 0%)[ ]]
+
+// The icon of a contact field, followed by a small gap. The icons in
+// assets/icons/ (Font Awesome Free, CC BY 4.0, and dblp from Simple Icons, CC0)
+// are drawn in the given color.
+//
+// After a separator, an invisible text "|" sits in the middle of the gap
+// between the two items' text. PDF text extraction (pdftotext, pdfminer) starts
+// a new block at a gap of about 1em, and the icon leaves a wider one, so
+// without it an ATS would read each item as a block of its own, out of order.
+// With it, the text reads "a | b", as on a resume without icons. Each half of
+// the gap is (2 * contact-gap + contact-bar + 0.8em + 0.3em - the "|") / 2,
+// about 0.93em, so contact-gap can't grow past 0.5em.
+#let contact-icon(name, color, separator: true) = {
+  let svg = read("assets/icons/" + name + ".svg").replace("currentColor", color.to-hex())
+  // Every icon fits a 0.8em square, so the gaps stay within the budget below.
+  let icon = box(
+    baseline: 0.1em,
+    width: 0.8em,
+    height: 0.8em,
+    image(bytes(svg), format: "svg", width: 100%, height: 100%, fit: "contain", alt: name),
+  )
+  let after = 0.3em
+  if not separator { return [#icon#h(after)] }
+  context {
+    let pipe = text(fill: rgb(0, 0, 0, 0))[|]
+    let (icon-width, pipe-width) = (measure(icon).width, measure(pipe).width)
+    let before = 2 * contact-gap + contact-bar
+    let shift = (before + icon-width + after - pipe-width) / 2 - before
+    [#h(shift)#pipe#h(-shift - pipe-width)#icon#h(after)]
   }
-  [#box(baseline: 0.1em, icon)#h(0.35em)]
 }
 
 #let resume(
@@ -136,7 +167,6 @@
   gitlab: "",
   codeberg: "",
   forgejo: "",
-  gitea: "",
   mastodon: "",
   bluesky: "",
   matrix: "",
@@ -149,8 +179,9 @@
   accent-color: "#000000",
   // "" keeps links in accent-color.
   link-color: "",
-  // Puts an icon before each contact item (Font Awesome Free, see the README)
-  contact-icons: false,
+  // An icon before each contact item (see the README). Without icons, items
+  // that don't show an address get a label instead, e.g. "Signal: stuxf".
+  contact-icons: true,
   font: "New Computer Modern",
   paper: "us-letter",
   // A length for all sides, or a dictionary like (x: 0.6in, y: 0.5in)
@@ -209,22 +240,19 @@
   ]
 
   // Personal Info Helper
-  let contact-item(value, prefix: "", link-type: "") = {
+  let contact-item(value, link-type: "") = {
     if value != "" {
       if link-type != "" {
-        let destination = if link-type == "https://" {
-          web-url(value)
-        } else {
-          link-type + value
-        }
-        link(destination)[#(prefix + value)]
+        link(link-type + value, value)
       } else {
         value
       }
     }
   }
 
-  // Each contact item with the name of its icon.
+  // Each contact item with the name of its icon. Without icons, labels name the
+  // services whose text doesn't.
+  let labeled = not contact-icons
   let items = (
     ("pronouns", contact-item(pronouns)),
     ("phone", contact-item(phone, link-type: "tel:")),
@@ -234,37 +262,31 @@
     ("github", profile-item(github, "github.com/")),
     ("gitlab", profile-item(gitlab, "gitlab.com/")),
     ("codeberg", profile-item(codeberg, "codeberg.org/")),
-    ("forgejo", self-hosted-item(forgejo)),
-    ("gitea", self-hosted-item(gitea)),
+    ("forgejo", web-link(forgejo)),
     ("linkedin", profile-item(linkedin, "linkedin.com/in/")),
     ("mastodon", mastodon-item(mastodon)),
     ("bluesky", bluesky-item(bluesky)),
     ("matrix", matrix-item(matrix)),
-    ("signal", messenger-item("Signal", signal)),
-    ("threema", threema-item(threema)),
-    ("discord", messenger-item("Discord", discord)),
-    ("personal-site", contact-item(personal-site, link-type: "https://")),
-    ("google-scholar", google-scholar-item(google-scholar)),
+    ("signal", messenger-item("Signal", signal, labeled: labeled)),
+    ("threema", threema-item(threema, labeled: labeled)),
+    ("discord", messenger-item("Discord", discord, labeled: labeled)),
+    ("personal-site", web-link(personal-site)),
+    ("google-scholar", google-scholar-item(google-scholar, labeled: labeled)),
     ("researchgate", profile-item(researchgate, "researchgate.net/profile/")),
-    (none, profile-item(dblp, "dblp.org/pid/")),
+    ("dblp", profile-item(dblp, "dblp.org/pid/")),
     (
       "orcid",
-      profile-item(
-        orcid,
-        "orcid.org/",
-        // With contact-icons, the ORCID icon sits in the icon slot instead.
-        prefix: if not contact-icons {
-          box(baseline: -0.08em, image("assets/orcid.svg", height: 1em, alt: "ORCID iD"))
-        },
-      ),
+      profile-item(orcid, "orcid.org/"),
     ),
   )
     .filter(((name, item)) => item != none)
-    .map(((name, item)) => {
-      if not contact-icons or name == none {
+    .enumerate()
+    .map(((i, (name, item))) => {
+      if not contact-icons {
         item
       } else {
-        [#contact-icon(name, rgb(if link-color == "" { accent-color } else { link-color }))#item]
+        let color = rgb(if link-color == "" { accent-color } else { link-color })
+        [#contact-icon(name, color, separator: i > 0)#item]
       }
     })
 
@@ -279,9 +301,14 @@
           #text(weight: 700, size: 1.2em, fill: rgb(accent-color))[#jobtitle] \
         ]
         #{
-          // The space before each separator doesn't break, so a wrapped
-          // line ends with "|" instead of starting with it.
-          items.filter(x => x != none).map(box).join("\u{a0}\u{a0}|  ")
+          // A line can break only after a separator, so a wrapped line ends
+          // with "|" (or the bar) instead of starting with it.
+          let shown = items.map(box)
+          if contact-icons {
+            shown.join(contact-separator)
+          } else {
+            shown.join("\u{a0}\u{a0}|  ")
+          }
         }
       ],
     )
@@ -454,14 +481,14 @@
   generic-one-by-two(
     left: {
       if role == "" {
-        [*#name* #if url != "" and dates != "" [ (#link(web-url(url))[#url])]]
+        [*#name* #if url != "" and dates != "" [ (#web-link(url))]]
       } else {
-        [*#role*, #name #if url != "" and dates != "" [ (#link(web-url(url))[#url])]]
+        [*#role*, #name #if url != "" and dates != "" [ (#web-link(url))]]
       }
     },
     right: {
       if dates == "" and url != "" {
-        link(web-url(url))[#url]
+        web-link(url)
       } else {
         dates
       }
@@ -478,7 +505,7 @@
   [
     *#name*, #issuer
     #if url != "" {
-      [ (#link(web-url(url))[#url])]
+      [ (#web-link(url))]
     }
     #h(1fr) #date
   ]

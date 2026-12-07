@@ -3,8 +3,11 @@
 
 Renders the packaged starter template and every visual test (tests/<name>/
 with a ref/ folder) to PDF, extracts the text with poppler's pdftotext, once
-in reading order and once with -layout, and compares it with the committed
-snapshots in tests/ats/<name>.raw.txt and tests/ats/<name>.layout.txt.
+in reading order and once with -layout, and the link targets with pdfinfo
+-url, and compares them with the committed snapshots in
+tests/ats/<name>.raw.txt, <name>.layout.txt and <name>.links.txt. The links
+matter because the visible text is not the full address: "github.com/stuxf"
+links to https://github.com/stuxf, and a Signal username to its signal.me link.
 
 Usage: scripts/ats [--update]
   --update  rewrite the snapshots instead of comparing them.
@@ -18,6 +21,10 @@ Two checks run on every PDF regardless of the snapshots:
   (an ATS can't match "ﬁ" against "fi", or an icon font's glyph against anything);
 - pdffonts reports every font as embedded and with a Unicode map, without
   which text extraction garbles characters.
+And one on the template: with contact icons, it reads the same as with
+`contact-icons: false`, apart from where lines break. Icons leave gaps in the
+contact line that would split it into blocks, which the package bridges with
+an invisible "|" (see contact-icon in src/resume.typ).
 """
 
 import difflib
@@ -34,7 +41,7 @@ import unicodedata
 
 ROOT = Path(__file__).resolve().parent.parent
 SNAPSHOTS = ROOT / "tests" / "ats"
-MODES = {"raw": [], "layout": ["-layout"]}
+MODES = {"raw": ["pdftotext"], "layout": ["pdftotext", "-layout"], "links": ["pdfinfo", "-url"]}
 
 
 def odd_characters(text: str) -> list[str]:
@@ -71,7 +78,7 @@ def main() -> None:
     compiler = os.environ.get("TYPST", "typst")
     manifest = tomllib.loads((ROOT / "typst.toml").read_text(encoding="utf-8"))
     package, template = manifest["package"], manifest["template"]
-    for tool in ("pdftotext", "pdffonts"):
+    for tool in ("pdftotext", "pdffonts", "pdfinfo"):
         if not shutil.which(tool):
             raise ValueError(f"{tool} not found: install poppler (brew install poppler, apt install poppler-utils)")
 
@@ -88,8 +95,7 @@ def main() -> None:
             if (test.parent / "ref").is_dir():
                 targets[test.parent.name] = (ROOT, test)
 
-        failures = []
-        for name, (root, source) in targets.items():
+        def compile_pdf(name: str, root: Path, source: Path) -> Path:
             pdf = temporary / f"{name}.pdf"
             result = subprocess.run(
                 [compiler, "compile", "--root", str(root), "--package-path", str(packages),
@@ -99,13 +105,36 @@ def main() -> None:
             )
             if result.returncode:
                 raise ValueError(f"compiling {name} failed:\n{result.stderr}")
+            return pdf
+
+        def words(pdf: Path) -> list[str]:
+            return subprocess.run(
+                ["pdftotext", "-enc", "UTF-8", str(pdf), "-"], check=True, capture_output=True, text=True,
+            ).stdout.split()
+
+        failures = []
+        entrypoint = targets["template"][1]
+        with_icons = entrypoint.read_text(encoding="utf-8")
+        if "contact-icons: true," not in with_icons:
+            raise ValueError("the template must set `contact-icons: true,` for the icon check")
+        plain = project / "plain.typ"
+        plain.write_text(with_icons.replace("contact-icons: true,", "contact-icons: false,"), encoding="utf-8")
+        expected_words = words(compile_pdf("template-plain", project, plain))
+        actual_words = words(compile_pdf("template", project, entrypoint))
+        if actual_words != expected_words:
+            failures.append(
+                "template: the text with contact icons differs from the text without them:\n"
+                + "\n".join(difflib.unified_diff(expected_words, actual_words, "without icons", "with icons", lineterm="", n=2))
+            )
+
+        for name, (root, source) in targets.items():
+            pdf = compile_pdf(name, root, source)
             for problem in font_problems(pdf):
                 failures.append(f"{name}: {problem}")
             for mode, options in MODES.items():
-                extracted = subprocess.run(
-                    ["pdftotext", "-enc", "UTF-8", *options, str(pdf), "-"],
-                    check=True, capture_output=True, text=True,
-                ).stdout
+                tool, *flags = options
+                command = [tool, "-enc", "UTF-8", *flags, str(pdf)] + (["-"] if tool == "pdftotext" else [])
+                extracted = subprocess.run(command, check=True, capture_output=True, text=True).stdout
                 if mode == "raw" and (odd := odd_characters(extracted)):
                     failures.append(f"{name}: unreadable characters {', '.join(odd)}")
                 actual = normalize(extracted)

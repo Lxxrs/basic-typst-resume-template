@@ -4,8 +4,7 @@
 #let name = "Stephen Xu"
 #let location = "San Diego, CA"
 #let email = "stxu@hmc.edu"
-// Include https:// to help some ATS parsers recognize links, especially portfolios.
-// Shorter addresses still work and are easier to type from paper.
+// Addresses show without https://; their links in the PDF always carry it.
 #let github = "github.com/stuxf"
 #let linkedin = "linkedin.com/in/stuxf"
 #let phone = "+1 (xxx) xxx-xxxx"
@@ -23,6 +22,9 @@
   phone: phone,
   personal-site: personal-site,
   // More contact fields (gitlab, mastodon, orcid, …) are listed in the package README.
+  // Each contact item has an icon. Set this to false for no icons; labels such
+  // as "Signal: name" then name the services instead.
+  contact-icons: true,
   accent-color: "#26428b",
   link-color: "#26428b",
   font: "New Computer Modern",
