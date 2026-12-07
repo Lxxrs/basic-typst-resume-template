@@ -48,10 +48,11 @@ A barebones resume looks like this, which you can use to get started.
   margin: 0.5in,
   author-position: left,
   personal-info-position: left,
-  // Uncomment the lines below for a job title below your name and a circular
-  // profile photo to the right of the header, as is common for European CVs.
+  // A circular profile photo to the right of the header. Replace profile.jpg
+  // with your own photo, or remove this line for a resume without one.
+  profile-image: read("profile.jpg", encoding: none),
+  // Uncomment for a job title below your name.
   // jobtitle: "Software Engineer",
-  // profile-image: read("profile.jpg", encoding: none),
 )
 
 /*
@@ -91,6 +92,13 @@ A barebones resume looks like this, which you can use to get started.
 
 // ... more headers and stuff below
 ```
+
+## Page Layout
+
+The page is US Letter with 0.5 in margins. For A4, as used in most of Europe,
+set `paper: "a4"`; wider margins such as `margin: (x: 2cm, y: 1.5cm)` suit its
+narrower page. Text is left-aligned; `justify: true` stretches each line to
+the full width, which can leave wide gaps between words in short lines.
 
 ## Contact Fields
 
@@ -183,8 +191,9 @@ only cited ones, and a show rule puts your own name in bold:
 
 ## Profile Photo Header
 
-`profile-image` adds a circular photo to the right of the header, as high as
-the text next to it.
+`profile-image` adds a circular photo to the right of the header. It is as
+high as the text next to it, and at least 3 cm; `profile-image-size: 4cm` sets
+the diameter instead. Text lower than the photo is centered beside it.
 
 ```typst
 #show: resume.with(
@@ -195,9 +204,8 @@ the text next to it.
 )
 ```
 
-`profile-image` defaults to `none` (no photo).
-
-![Example resume with a job title and a profile photo](./example-resume-photo.svg)
+`profile-image` defaults to `none` (no photo). The starter template sets it to
+its placeholder `profile.jpg`, so replace that file with your photo, or remove the line.
 
 ## License
 
