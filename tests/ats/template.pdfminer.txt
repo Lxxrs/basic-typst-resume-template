@@ -1,0 +1,81 @@
+Stephen Xu
+
++1 (xxx) xxx-xxxx  | San Diego, CA  |
+
+stxu@hmc.edu  | github.com/stuxf
+
+|
+
+linkedin.com/in/stuxf
+
+ |
+
+stuxf.dev
+
+Education
+
+Harvey Mudd College
+Bachelor's of Science, Computer Science and Mathematics
+• Cumulative GPA: 4.0/4.0 | Dean’s List, Harvey S. Mudd Merit Scholarship, National Merit Scholarship
+• Relevant Coursework: Data Structures, Program Development, Microprocessors, Abstract Algebra I: Groups and Rings,
+Linear Algebra, Discrete Mathematics, Multivariable & Single Variable Calculus, Principles and Practice of Comp Sci
+
+Claremont, CA
+Aug 2023 – May 2027
+
+Work Experience
+
+Subatomic Shepherd and Caffeine Connoisseur
+Microscopic Circus, Schrodinger's University
+• Played God with tiny molecules, making them dance to uncover the secrets of the universe
+• Convinced high-performance computers to work overtime without unions, reducing simulation time by 50%
+• Wowed a room full of nerds with pretty pictures of invisible things and imaginary findings
+
+May 2024 – Present
+Atomville, CA
+
+AI Wrangler and Code Ninja
+Organic Stupidity Startup
+• Taught robots to predict when (and how much!) humans will empty their wallets at the doctor’s office
+• Developed HIPAA-compliant digital signatures, because doctors’ handwriting wasn’t illegible enough already
+• Turned spaghetti code into a gourmet dish, making other interns drool with envy
+
+Dec 2023 – Mar 2024
+Silicon Mirage, CA
+
+Digital Playground Architect
+Pixels & Profit Interactive
+• Scaled user base from 10 to 2000+, accidentally becoming a small wealthy nation in the process
+• Crafted Bash scripts so clever they occasionally made other engineers weep with joy
+• Automated support responses, reducing human interaction to a level that would make introverts proud
+• Built a documentation site that actually got read, breaking the ancient RTFM curse
+
+Jun 2020 – May 2023
+The Cloud
+
+Code Conjurer Intern
+Bits & Bytes Consulting
+• Developed a cross-platform mobile app that turned every user into a potential paparazzi
+• Led a security overhaul, heroically saving the company from the menace of “password123”
+
+Jun 2022 – Aug 2022
+Silicon Suburb, CA
+
+Projects
+
+Maintainer, Hyperschedule (hyperschedule.io)
+• Maintain open-source scheduler used by 7000+ users at the Claremont Consortium with TypeScript, React and
+
+Nov 2023 – Present
+
+MongoDB
+‣ Manage PR reviews, bug fixes, and coordinate with college for releasing scheduling data and over $1500 of yearly
+
+funding
+
+• Ensure 99.99% uptime during peak loads of 1M daily requests during course registration through redundant servers
+
+Skills
+
+• Programming Languages: JavaScript, Python, C/C++, HTML/CSS, Java, Bash, R, Flutter, Dart
+• Technologies: React, Astro, Svelte, Tailwind CSS, Git, UNIX, Docker, Caddy, NGINX, Google Cloud Platform

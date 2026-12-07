@@ -1,0 +1,25 @@
+GPA Example
+
+Education
+
+Example University
+Bachelor of Science, Computer Science, GPA: 3.9/4.0
+
+Example University
+Bachelor of Science, Computer Science, GPA: 3.9/4.0
+
+Example College
+GPA: 4.0/4.0
+
+Example College
+No GPA given
+
+Example City
+Aug 2023 – May 2027
+
+Aug 2023 – May 2027
+Example City
+
+2023
+
+2023
