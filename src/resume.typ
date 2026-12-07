@@ -121,7 +121,7 @@
 
 // The icon of a contact field, followed by a small gap. The icons in
 // assets/icons/ (Font Awesome Free, CC BY 4.0, and dblp from Simple Icons, CC0)
-// are drawn in the given color.
+// are drawn in the given color, with alt as the text screen readers read.
 //
 // After a separator, an invisible text "|" sits in the middle of the gap
 // between the two items' text. PDF text extraction (pdftotext, pdfminer) starts
@@ -130,14 +130,14 @@
 // With it, the text reads "a | b", as on a resume without icons. Each half of
 // the gap is (2 * contact-gap + contact-bar + 0.8em + 0.3em - the "|") / 2,
 // about 0.93em, so contact-gap can't grow past 0.5em.
-#let contact-icon(name, color, separator: true) = {
+#let contact-icon(name, color, alt, separator: true) = {
   let svg = read("assets/icons/" + name + ".svg").replace("currentColor", color.to-hex())
   // Every icon fits a 0.8em square, so the gaps stay within the budget below.
   let icon = box(
     baseline: 0.1em,
     width: 0.8em,
     height: 0.8em,
-    image(bytes(svg), format: "svg", width: 100%, height: 100%, fit: "contain", alt: name),
+    image(bytes(svg), format: "svg", width: 100%, height: 100%, fit: "contain", alt: alt),
   )
   let after = 0.3em
   if not separator { return [#icon#h(after)] }
@@ -298,7 +298,7 @@
         item
       } else {
         let color = rgb(if link-color == "" { accent-color } else { link-color })
-        [#contact-icon(name, color, separator: i > 0)#item]
+        [#contact-icon(name, color, translation(lang).icons.at(name), separator: i > 0)#item]
       }
     })
 

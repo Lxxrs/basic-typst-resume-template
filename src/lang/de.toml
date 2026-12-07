@@ -4,3 +4,24 @@ months = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.
 present = "heute"
 gpa = "Note"
 photo = "Foto von {name}"
+
+[sections]
+summary = "Profil"
+education = "Ausbildung"
+work = "Berufserfahrung"
+projects = "Projekte"
+skills = "Kenntnisse"
+languages = "Sprachen"
+certificates = "Zertifikate"
+publications = "Publikationen"
+awards = "Auszeichnungen"
+volunteering = "Ehrenamt"
+extracurriculars = "Außeruniversitäres Engagement"
+
+[icons]
+pronouns = "Pronomen"
+phone = "Telefon"
+location = "Wohnort"
+nationality = "Staatsangehörigkeit"
+email = "E-Mail"
+personal-site = "Website"

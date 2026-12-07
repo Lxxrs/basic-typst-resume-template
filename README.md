@@ -105,7 +105,7 @@ the full width, which can leave wide gaps between words in short lines.
 ## Languages
 
 `lang` sets the resume's language: `"en"` (English, the default), `"de"`
-(German) or `"id"` (Indonesian). It translates the few words the package prints
+(German) or `"id"` (Indonesian). It translates the words the package prints
 itself:
 
 | | `"en"` | `"de"` | `"id"` |
@@ -116,8 +116,33 @@ itself:
 Dates are translated when you give `dates-helper` a `"YYYY-MM"` string, a
 `datetime`, or `"present"`, as in `dates-helper(start-date: "2023-08", end-date:
 "present")`. Any other text, such as `"Summer 2024"` or `"2025"`, prints as
-you typed it, and so do your section headings and bullets. Other languages
-still set hyphenation and quotes, but the package's own words stay English.
+you typed it.
+
+`section` prints a section heading in the resume's language, in place of
+`== Heading`: `#section("work")` is Work Experience, Berufserfahrung or
+Pengalaman Kerja. It takes these keys:
+
+| Key | `"en"` | `"de"` | `"id"` |
+| --- | --- | --- | --- |
+| `"summary"` | Summary | Profil | Ringkasan |
+| `"education"` | Education | Ausbildung | Pendidikan |
+| `"work"` | Work Experience | Berufserfahrung | Pengalaman Kerja |
+| `"projects"` | Projects | Projekte | Proyek |
+| `"skills"` | Skills | Kenntnisse | Keahlian |
+| `"languages"` | Languages | Sprachen | Bahasa |
+| `"certificates"` | Certificates | Zertifikate | Sertifikat |
+| `"publications"` | Publications | Publikationen | Publikasi |
+| `"awards"` | Awards | Auszeichnungen | Penghargaan |
+| `"volunteering"` | Volunteering | Ehrenamt | Pengalaman Relawan |
+| `"extracurriculars"` | Extracurricular Activities | Außeruniversitäres Engagement | Kegiatan Ekstrakurikuler |
+
+For any other heading, write `== Heading`. The alt text of the photo and the
+contact icons, which screen readers read, follows `lang` as well. Other
+languages get the English words, while hyphenation and quotation marks still
+follow `lang`.
+
+Each language is one file in `src/lang/`. To add one, translate `en.toml` into
+`src/lang/<code>.toml` and add the code to `languages` in `src/i18n.typ`.
 
 ## Contact Fields
 

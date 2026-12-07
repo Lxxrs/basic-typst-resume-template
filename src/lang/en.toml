@@ -10,3 +10,44 @@ present = "Present"
 gpa = "GPA"
 # The profile photo's alt text, which screen readers read; {name} is the author.
 photo = "Photo of {name}"
+
+# section(key) prints a section heading, e.g. section("work"). For any other
+# heading, a resume writes == Heading.
+[sections]
+summary = "Summary"
+education = "Education"
+work = "Work Experience"
+projects = "Projects"
+skills = "Skills"
+languages = "Languages"
+certificates = "Certificates"
+publications = "Publications"
+awards = "Awards"
+volunteering = "Volunteering"
+extracurriculars = "Extracurricular Activities"
+
+# The alt text of each contact icon, which screen readers read before the
+# item. Names of services read the same in every language, so only this file
+# lists them.
+[icons]
+pronouns = "Pronouns"
+phone = "Phone"
+location = "Location"
+nationality = "Nationality"
+email = "Email"
+personal-site = "Website"
+github = "GitHub"
+gitlab = "GitLab"
+codeberg = "Codeberg"
+forgejo = "Forgejo"
+linkedin = "LinkedIn"
+mastodon = "Mastodon"
+bluesky = "Bluesky"
+matrix = "Matrix"
+signal = "Signal"
+threema = "Threema"
+discord = "Discord"
+google-scholar = "Google Scholar"
+researchgate = "ResearchGate"
+dblp = "dblp"
+orcid = "ORCID"

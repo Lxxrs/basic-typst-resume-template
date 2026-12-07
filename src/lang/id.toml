@@ -4,3 +4,24 @@ months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", 
 present = "Sekarang"
 gpa = "IPK"
 photo = "Foto {name}"
+
+[sections]
+summary = "Ringkasan"
+education = "Pendidikan"
+work = "Pengalaman Kerja"
+projects = "Proyek"
+skills = "Keahlian"
+languages = "Bahasa"
+certificates = "Sertifikat"
+publications = "Publikasi"
+awards = "Penghargaan"
+volunteering = "Pengalaman Relawan"
+extracurriculars = "Kegiatan Ekstrakurikuler"
+
+[icons]
+pronouns = "Kata ganti"
+phone = "Telepon"
+location = "Domisili"
+nationality = "Kewarganegaraan"
+email = "Email"
+personal-site = "Situs web"

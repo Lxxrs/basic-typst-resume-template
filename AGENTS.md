@@ -37,13 +37,14 @@ The fork deliberately differs from upstream in a few defaults. These win over up
 
 ## Architecture
 
-- `src/lib.typ` is the package entrypoint. It only re-exports a named list from `src/resume.typ`. **A new public function must be added to that import list**, or package users can't see it.
-- `src/resume.typ` holds everything:
+- `src/lib.typ` is the package entrypoint. It only re-exports named lists from `src/resume.typ` and `src/i18n.typ`. **A new public function must be added to one of those import lists**, or package users can't see it.
+- `src/resume.typ` holds the layout, in upstream's shape:
   - `resume(...)` is the `#show: resume.with(...)` template. It sets page and text, builds the header, and styles `==` headings (small caps + rule). The level-1 heading is the author name.
   - The header: name, an optional job title, then one `|`-joined contact line, plus an optional circular photo on the right, sized via `measure()` to match the text block's height. An assertion enforces that `profile-image` is `bytes`.
   - `contact-item` renders each optional contact field. An empty string `""` means "omit". Every optional parameter in this package uses the `""`-means-absent convention, not `none` (except `profile-image`).
   - `web-url` prefixes `https://` unless the value already has a scheme. It is used for github/linkedin/site/project/certificate URLs.
-  - `dates-helper` joins dates with `$dash.en$` plus spaces. Text ligatures are disabled for ATS parsing, so `--` would not become a dash. If `start-date` is omitted, it shows only `end-date`.
+  - `dates-helper` joins dates with `sym.dash.en` plus spaces. Text ligatures are disabled for ATS parsing, so `--` would not become a dash, and a math `$dash.en$` would need alt text under PDF/UA. If `start-date` is omitted, it shows only `end-date`. Dates in `"YYYY-MM"`, `datetime` or `"present"` form are translated; any other string comes back unchanged, as a string (`tests/optional-fields` asserts this).
+- `src/i18n.typ` (fork-only) loads the words the package prints itself from `src/lang/<code>.toml`: months, "present", the GPA label, `section(key)` headings, and the photo's and icons' alt text. A language falls back to `en.toml` word by word, and a key `en.toml` lacks fails the build. Code reads the language from `text.lang` in `context`, or from `resume`'s `lang` in the header. A new word the package prints goes into every `src/lang/*.toml`, never into code.
 - `src/assets/icons/` holds the contact icons as SVG files (Font Awesome Free, and dblp from Simple Icons), drawn in the link color. They replaced the `scienceicons` dependency. The package has no external dependencies; keep it that way.
 - `template/main.typ` is the starter that `typst init` copies. It imports `@preview/basic-resume:<version>` (not a relative path), and `scripts/check` fails if that version doesn't match typst.toml.
 

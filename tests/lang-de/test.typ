@@ -1,6 +1,6 @@
 #import "../../src/lib.typ": *
 
-// German: months, "heute" for an ongoing role, and "Note" for the GPA.
+// German: months, "heute" for an ongoing role, "Note" for the GPA, and section headings.
 #show: resume.with(
   author: "Erika Mustermann",
   lang: "de",
@@ -9,7 +9,7 @@
   profile-image: read("/template/profile.jpg", encoding: none),
 )
 
-== Ausbildung
+#section("education")
 
 #edu(
   institution: "Technische Universität Berlin",
@@ -19,7 +19,7 @@
   gpa: "1,3",
 )
 
-== Berufserfahrung
+#section("work")
 
 #work(
   title: "Softwareentwicklerin",
