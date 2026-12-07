@@ -16,7 +16,13 @@ Also available as [PDF](./example-resume.pdf).
 
 ## Quick Start
 
-A barebones resume looks like this, which you can use to get started.
+`typst init @preview/basic-resume:0.2.10` creates the starter template: `main.typ`
+with your details and settings, and a file per section in `sections/`. It is
+written in English, German and Indonesian at once: `lang` in `main.typ` picks
+the language, and `tr(en: …, de: …, id: …)` holds the text that differs (see
+[Languages](#languages)). For a resume in one language, write the text without `tr`.
+
+A barebones resume in a single file looks like this, which you can use to get started.
 
 ```typst
 #import "@preview/basic-resume:0.2.10": *
@@ -44,7 +50,7 @@ A barebones resume looks like this, which you can use to get started.
   accent-color: "#26428b",
   link-color: "#26428b",
   font: "New Computer Modern",
-  // "de" (German) or "id" (Indonesian) translates the dates and the GPA label.
+  // "de" (German) or "id" (Indonesian) translates the dates and section headings.
   lang: "en",
   paper: "us-letter",
   margin: 0.5in,
@@ -58,7 +64,8 @@ A barebones resume looks like this, which you can use to get started.
 )
 
 /*
-* Lines that start with == are formatted into section headings
+* #section("work") prints a section heading in the resume's language (see
+* Languages); for any other heading, start a line with ==
 * You can use the specific formatting functions if needed
 * The following formatting functions are listed below
 * #edu(dates: "", degree: "", gpa: "", institution: "", location: "")
@@ -71,7 +78,7 @@ A barebones resume looks like this, which you can use to get started.
 * #generic-two-by-two(top-left: "", top-right: "", bottom-left: "", bottom-right: "")
 * #generic-one-by-two(left: "", right: "")
 */
-== Education
+#section("education")
 
 #edu(
   institution: "Harvey Mudd College",
@@ -82,7 +89,7 @@ A barebones resume looks like this, which you can use to get started.
 - Cumulative GPA: 4.0\/4.0 | Dean's List, Harvey S. Mudd Merit Scholarship, National Merit Scholarship
 - Relevant Coursework: Data Structures, Program Development, Microprocessors, Abstract Algebra I: Groups and Rings, Linear Algebra, Discrete Mathematics, Multivariable & Single Variable Calculus, Principles and Practice of Comp Sci
 
-== Work Experience
+#section("work")
 
 #work(
   title: "Subatomic Shepherd and Caffeine Connoisseur",
@@ -164,7 +171,7 @@ dates, you write once:
 ```
 
 A language without its own text gets the English one, or else the first one
-given.
+given. The starter template is written this way, in all three languages.
 
 Each language is one file in `src/lang/`. To add one, translate `en.toml` into
 `src/lang/<code>.toml` and add the code to `languages` in `src/i18n.typ`.
@@ -249,7 +256,7 @@ exported from Zotero or Google Scholar. `full: true` shows every entry, not
 only cited ones, and a show rule puts your own name in bold:
 
 ```typst
-== Publications
+#section("publications")
 
 #show "S. Xu": strong
 #bibliography("publications.bib", full: true, title: none, style: "ieee")
