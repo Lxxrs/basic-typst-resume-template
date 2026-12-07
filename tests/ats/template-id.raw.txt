@@ -1,0 +1,55 @@
+Stephen Xu
++1 (xxx) xxx-xxxx | San Diego, CA | stxu@hmc.edu | github.com/stuxf
+| linkedin.com/in/stuxf | stuxf.dev
+
+Pendidikan
+Harvey Mudd College
+Claremont, CA
+Sarjana Sains, Ilmu Komputer dan Matematika
+Agu 2023 – Mei 2027
+• IPK Kumulatif: 4.0/4.0 | Dean’s List, Harvey S. Mudd Merit Scholarship, National Merit Scholarship
+• Mata Kuliah Terkait: Struktur Data, Pengembangan Program, Mikroprosesor, Aljabar Abstrak I: Grup dan Ring,
+Aljabar Linear, Matematika Diskret, Kalkulus Peubah Tunggal & Peubah Banyak, Prinsip dan Praktik Ilmu Komputer
+
+Pengalaman Kerja
+Penggembala Subatom dan Penikmat Kafein
+Mei 2024 – Sekarang
+Microscopic Circus, Schrodinger's University
+Atomville, CA
+• Menjadi dalang bagi molekul-molekul mungil, membuat mereka menari untuk mengungkap rahasia alam semesta
+• Membujuk komputer berkinerja tinggi untuk lembur tanpa serikat pekerja, memangkas waktu simulasi sebesar 50%
+• Memukau ruangan penuh kutu buku dengan gambar-gambar cantik tentang benda tak kasatmata dan temuan khayalan
+Penjinak AI dan Ninja Kode
+Des 2023 – Mar 2024
+Organic Stupidity Startup
+Silicon Mirage, CA
+• Mengajari robot memprediksi kapan (dan berapa banyak!) manusia akan menguras dompet di tempat praktik dokter
+• Membuat tanda tangan digital sesuai HIPAA, karena tulisan tangan dokter memang belum cukup sulit dibaca
+• Mengubah kode spageti menjadi hidangan gurme, membuat sesama anak magang iri sampai ngiler
+Arsitek Taman Bermain Digital
+Jun 2020 – Mei 2023
+Pixels & Profit Interactive
+The Cloud
+• Menumbuhkan basis pengguna dari 10 menjadi 2000+, tanpa sengaja menjadi negara kecil yang makmur
+• Menulis skrip Bash yang begitu cerdik hingga sesekali membuat engineer lain menangis bahagia
+• Mengotomatiskan balasan dukungan, menekan interaksi antarmanusia hingga kaum introver pun bangga
+• Membangun situs dokumentasi yang benar-benar dibaca, mematahkan kutukan kuno RTFM
+Penyihir Kode (Magang)
+Jun 2022 – Agu 2022
+Bits & Bytes Consulting
+Silicon Suburb, CA
+• Mengembangkan aplikasi seluler lintas platform yang mengubah setiap pengguna menjadi calon paparazi
+• Memimpin perombakan keamanan, dengan heroik menyelamatkan perusahaan dari ancaman “password123”
+
+Proyek
+Pengelola, Hyperschedule (hyperschedule.io)
+Nov 2023 – Sekarang
+• Mengelola penjadwal sumber terbuka yang digunakan 7000+ pengguna di Claremont Consortium dengan TypeScript,
+React, dan MongoDB
+‣ Menangani tinjauan PR dan perbaikan bug, serta berkoordinasi dengan kampus untuk merilis data jadwal dan
+pendanaan tahunan lebih dari $1500
+• Menjamin ketersediaan 99,99% untuk 1 juta permintaan harian saat pendaftaran kuliah lewat server redundan
+
+Keahlian
+• Bahasa Pemrograman: JavaScript, Python, C/C++, HTML/CSS, Java, Bash, R, Flutter, Dart
+• Teknologi: React, Astro, Svelte, Tailwind CSS, Git, UNIX, Docker, Caddy, NGINX, Google Cloud Platform

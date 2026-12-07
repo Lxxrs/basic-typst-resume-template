@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """Check what an ATS reads: compare the text PDF extractors read with snapshots.
 
-Renders the packaged starter template and every visual test (tests/<name>/
-with a ref/ folder) to PDF, extracts the text with poppler's pdftotext, once
-in reading order and once with -layout, and with pdfminer, plus the link
-targets with pdfinfo -url, and compares them with the committed snapshots in
+Renders the packaged starter template, once more in each other language of
+src/lang/ (template-<lang>), and every visual test (tests/<name>/ with a ref/
+folder) to PDF, extracts the text with poppler's pdftotext, once in reading
+order and once with -layout, and with pdfminer, plus the link targets with
+pdfinfo -url, and compares them with the committed snapshots in
 tests/ats/<name>.raw.txt, <name>.layout.txt, <name>.pdfminer.txt and
 <name>.links.txt. pdfminer (run with uvx) is a second, independent extractor,
-which groups text differently from poppler. The links
-matter because the visible text is not the full address: "github.com/stuxf"
-links to https://github.com/stuxf, and a Signal username to its signal.me link.
+which groups text differently from poppler. The links matter because the
+visible text is not the full address: "github.com/stuxf" links to
+https://github.com/stuxf, and a Signal username to its signal.me link.
 
 Usage: scripts/ats [--update]
   --update  rewrite the snapshots instead of comparing them.
@@ -109,6 +110,16 @@ def main() -> None:
 
         # name -> (root, entrypoint)
         targets = {"template": (project, project / template["entrypoint"])}
+        # The template once more in every other language of src/lang/, by its
+        # `lang: "en",`.
+        main = (project / template["entrypoint"]).read_text(encoding="utf-8")
+        if main.count('lang: "en",') != 1:
+            raise ValueError('the template must set `lang: "en",` once')
+        for code in sorted(path.stem for path in (ROOT / "src/lang").glob("*.toml")):
+            if code != "en":
+                variant = project / f"main-{code}.typ"
+                variant.write_text(main.replace('lang: "en",', f'lang: "{code}",'), encoding="utf-8")
+                targets[f"template-{code}"] = (project, variant)
         for test in sorted((ROOT / "tests").glob("*/test.typ")):
             if (test.parent / "ref").is_dir():
                 targets[test.parent.name] = (ROOT, test)

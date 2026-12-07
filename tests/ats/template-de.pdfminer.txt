@@ -1,0 +1,81 @@
+Stephen Xu
+
++1 (xxx) xxx-xxxx  | San Diego, CA  |
+
+stxu@hmc.edu  | github.com/stuxf
+
+|
+
+linkedin.com/in/stuxf
+
+ |
+
+stuxf.dev
+
+Ausbildung
+
+Harvey Mudd College
+Bachelor of Science, Informatik und Mathematik
+• Notendurchschnitt (GPA): 4.0/4.0 | Dean’s List, Harvey S. Mudd Merit Scholarship, National Merit Scholarship
+• Relevante Kurse: Datenstrukturen, Programmentwicklung, Mikroprozessoren, Abstrakte Algebra I: Gruppen und Ringe,
+
+Claremont, CA
+Aug. 2023 – Mai 2027
+
+Lineare Algebra, Diskrete Mathematik, Analysis I und II, Grundlagen und Praxis der Informatik
+
+Berufserfahrung
+
+Subatomarer Schäfer und Koffeinkenner
+Microscopic Circus, Schrodinger's University
+• Spielte Gott mit winzigen Molekülen und ließ sie tanzen, um die Geheimnisse des Universums zu lüften
+• Überredete Hochleistungsrechner zu Überstunden ohne Gewerkschaft und verkürzte die Simulationszeit um 50 %
+• Begeisterte einen Saal voller Nerds mit hübschen Bildern unsichtbarer Dinge und erfundener Ergebnisse
+
+Mai 2024 – heute
+Atomville, CA
+
+KI-Bändiger und Code-Ninja
+Organic Stupidity Startup
+• Brachte Robotern bei vorherzusagen, wann (und wie viel!) Menschen in der Arztpraxis ihr Portemonnaie leeren
+• Entwickelte HIPAA-konforme digitale Signaturen, als wäre die Handschrift von Ärzten nicht schon unleserlich genug
+• Verwandelte Spaghetticode in ein Gourmetgericht, das andere Praktikanten vor Neid sabbern ließ
+
+Dez. 2023 – März 2024
+Silicon Mirage, CA
+
+Architekt digitaler Spielplätze
+Pixels & Profit Interactive
+• Steigerte die Nutzerzahl von 10 auf über 2000 und wurde dabei versehentlich zu einem kleinen, wohlhabenden Staat
+• Schrieb so clevere Bash-Skripte, dass andere Entwickler gelegentlich vor Freude weinten
+• Automatisierte Support-Antworten und senkte den Menschenkontakt auf ein Maß, das Introvertierte stolz macht
+• Baute eine Dokumentationsseite, die tatsächlich gelesen wurde, und brach damit den uralten RTFM-Fluch
+
+Juni 2020 – Mai 2023
+The Cloud
+
+Praktikant für Code-Beschwörung
+Bits & Bytes Consulting
+• Entwickelte eine plattformübergreifende Mobile-App, die jeden Nutzer zum potenziellen Paparazzo machte
+• Leitete eine Sicherheitsüberholung und rettete das Unternehmen heldenhaft vor der Bedrohung namens „password123“
+
+Juni 2022 – Aug. 2022
+Silicon Suburb, CA
+
+Projekte
+
+Maintainer, Hyperschedule (hyperschedule.io)
+Nov. 2023 – heute
+• Pflege eines quelloffenen Stundenplaners mit über 7000 Nutzern im Claremont Consortium, mit TypeScript, React und
+
+MongoDB
+‣ Verwaltung von PR-Reviews und Bugfixes; Abstimmung mit dem College über die Freigabe der Stundenplandaten
+
+und über 1500 US-Dollar Fördermittel im Jahr
+
+• Sicherstellung von 99,99 % Verfügbarkeit bei 1 Mio. Anfragen täglich zur Kurswahl dank redundanter Server
+
+Kenntnisse
+
+• Programmiersprachen: JavaScript, Python, C/C++, HTML/CSS, Java, Bash, R, Flutter, Dart
+• Technologien: React, Astro, Svelte, Tailwind CSS, Git, UNIX, Docker, Caddy, NGINX, Google Cloud Platform
