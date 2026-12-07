@@ -16,6 +16,9 @@ Trailing spaces are dropped and runs of two or more spaces become two, so
 poppler versions that pad columns differently give the same snapshot, while
 the text, its order and its line breaks are compared exactly.
 
+Every PDF is compiled as PDF/UA-1 (--pdf-standard ua-1), so Typst rejects
+what makes a PDF inaccessible, such as an image or equation without alt text;
+the tags it needs also give parsers the document's structure.
 Two checks run on every PDF regardless of the snapshots:
 - the extracted text has no private-use, unassigned or ligature characters
   (an ATS can't match "ﬁ" against "fi", or an icon font's glyph against anything);
@@ -100,7 +103,7 @@ def main() -> None:
             result = subprocess.run(
                 [compiler, "compile", "--root", str(root), "--package-path", str(packages),
                  "--package-cache-path", str(temporary / "cache"), "--ignore-system-fonts",
-                 "--diagnostic-format", "short", str(source), str(pdf)],
+                 "--pdf-standard", "ua-1", "--diagnostic-format", "short", str(source), str(pdf)],
                 capture_output=True, text=True,
             )
             if result.returncode:
