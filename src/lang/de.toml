@@ -1,0 +1,6 @@
+# German. Keys and their use are described in en.toml.
+
+months = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."]
+present = "heute"
+gpa = "Note"
+photo = "Foto von {name}"

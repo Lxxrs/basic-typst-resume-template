@@ -1,0 +1,12 @@
+# English: the words the package prints itself. Another language gets any word
+# its file leaves out from here, and a language without a file gets them all.
+
+# dates-helper prints a "YYYY-MM" date or a datetime as month and year, with
+# the months abbreviated as Unicode's CLDR writes them before a year.
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+# dates-helper's end date "present", for an ongoing role.
+present = "Present"
+# The label before the gpa of edu and degree, as in "GPA: 3.9".
+gpa = "GPA"
+# The profile photo's alt text, which screen readers read; {name} is the author.
+photo = "Photo of {name}"
