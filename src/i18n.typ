@@ -38,18 +38,38 @@
   words.months.at(month - 1) + " " + str(year)
 }
 
-// A section heading in the resume's language: section("work") prints "Work
-// Experience", "Berufserfahrung" or "Pengalaman Kerja". It takes the keys of
-// [sections] in lang/en.toml; for any other heading, write == Heading.
-#let section(key) = {
-  let keys = english.sections.keys()
+// Your own text in the resume's language: tr(en: [Skills], de: [Kenntnisse])
+// shows the text given for `lang`. A language without its own text gets the
+// English one, or else the first one given. In a resume kept in several
+// languages, whatever reads the same in all of them is written once.
+#let pick(texts, lang) = texts.at(lang, default: texts.at("en", default: texts.values().first()))
+#let tr(..texts) = {
   assert(
-    key in keys,
-    message: "section takes one of "
-      + keys.map(repr).join(", ")
-      + ", got "
-      + repr(key)
-      + "; for another heading, write == Heading",
+    texts.pos().len() == 0 and texts.named().len() > 0,
+    message: "tr takes the text in each language by its code, e.g. tr(en: [Skills], de: [Kenntnisse])",
   )
-  context heading(level: 2, translation(text.lang).sections.at(key))
+  context pick(texts.named(), text.lang)
+}
+
+// A section heading in the resume's language. section("work") prints "Work
+// Experience", "Berufserfahrung" or "Pengalaman Kerja", for the keys of
+// [sections] in lang/en.toml. Any other heading takes its text in each
+// language, as tr does: section(en: "Hobbies", de: "Hobbys"). (A heading of
+// == #tr(...) would have no title for its bookmark and for PDF/UA.)
+#let section(..args) = {
+  let (keys, texts) = (args.pos(), args.named())
+  let known = english.sections.keys()
+  let usage = (
+    "section takes one of "
+      + known.map(repr).join(", ")
+      + ", or the heading in each language, e.g. section(en: \"Hobbies\", de: \"Hobbys\")"
+  )
+  if texts.len() > 0 {
+    assert(keys.len() == 0, message: usage)
+    context heading(level: 2, pick(texts, text.lang))
+  } else {
+    let got = if keys.len() > 0 { ", got " + keys.map(repr).join(", ") } else { "" }
+    assert(keys.len() == 1 and keys.first() in known, message: usage + got)
+    context heading(level: 2, translation(text.lang).sections.at(keys.first()))
+  }
 }

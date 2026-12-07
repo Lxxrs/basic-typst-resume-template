@@ -7,4 +7,4 @@
   certificates, dates-helper, degree, edu, extracurriculars, generic-one-by-two, generic-two-by-two, project, resume,
   role, work,
 )
-#import "./i18n.typ": section
+#import "./i18n.typ": section, tr

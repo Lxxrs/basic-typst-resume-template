@@ -136,10 +136,35 @@ Pengalaman Kerja. It takes these keys:
 | `"volunteering"` | Volunteering | Ehrenamt | Pengalaman Relawan |
 | `"extracurriculars"` | Extracurricular Activities | Außeruniversitäres Engagement | Kegiatan Ekstrakurikuler |
 
-For any other heading, write `== Heading`. The alt text of the photo and the
-contact icons, which screen readers read, follows `lang` as well. Other
-languages get the English words, while hyphenation and quotation marks still
-follow `lang`.
+Any other heading takes its text in each language, as in
+`#section(en: "Hobbies", de: "Hobbys")`; in a resume in one language,
+`== Hobbies` works as well. The alt text of the photo and the contact icons,
+which screen readers read, follows `lang` too. Other languages get the English
+words, while hyphenation and quotation marks still follow `lang`.
+
+`tr` does the same for your own text, so you can keep one resume in several
+languages. Whatever reads the same in all of them, such as names, places and
+dates, you write once:
+
+```typst
+#work(
+  title: tr(en: "Software Engineer", de: "Softwareentwickler"),
+  company: "Acme Corp",
+  location: "Berlin",
+  dates: dates-helper(start-date: "2023-08", end-date: "present"),
+)
+#tr(
+  en: [
+    - Built the billing platform for two million customers
+  ],
+  de: [
+    - Aufbau der Abrechnungsplattform für zwei Millionen Kunden
+  ],
+)
+```
+
+A language without its own text gets the English one, or else the first one
+given.
 
 Each language is one file in `src/lang/`. To add one, translate `en.toml` into
 `src/lang/<code>.toml` and add the code to `languages` in `src/i18n.typ`.
