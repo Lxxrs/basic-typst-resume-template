@@ -350,7 +350,7 @@
           radius: photo-size / 2,
           clip: true,
           stroke: 1pt + rgb(accent-color),
-          image(profile-image, width: photo-size, height: photo-size, fit: "cover"),
+          image(profile-image, width: photo-size, height: photo-size, fit: "cover", alt: "Photo of " + author),
         ),
       )
     })
@@ -402,7 +402,7 @@
     end-date
   } else {
     // Replace em dash with en dash but keep spaces otherwise it looks pretty cramped.
-    start-date + " " + $dash.en$ + " " + end-date
+    start-date + " " + sym.dash.en + " " + end-date
   }
 }
 
