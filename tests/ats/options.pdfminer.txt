@@ -1,0 +1,31 @@
+Exemple de CV
+
++33 1 23 45 67 89
+
+ | Paris, France
+
+ | github.com/example
+
+ |
+
+linkedin.com/in/example
+
+|
+
+example.org
+
+Formation
+
+Université Exemple
+Informatique
+
+Activités
+
+2024
+Paris
+
+Logiciel libre
+2024
+• Contributions régulières à plusieurs projets de logiciel libre, avec des lignes assez longues pour que le texte
+
+justifié s’étire sur toute la largeur de la page.

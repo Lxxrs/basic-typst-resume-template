@@ -1,0 +1,55 @@
+Grouped Entries Example
+
+Education
+
+Example University
+Master of Science, Computer Science, GPA: 3.9/4.0
+Bachelor of Science, Computer Science
+Exchange semester
+• Dean’s List
+
+Example College
+Associate Degree
+
+Work Experience
+
+Acme Corp
+Senior Engineer
+• Led the platform team
+
+Software Engineer
+• Built the billing service
+
+Intern
+
+No Bullets GmbH
+Consultant
+
+Working Student
+
+Engineer
+Single Role Inc
+• A single-role job keeps the default layout
+
+Example City
+2020 – 2022
+2017 – 2020
+2019
+
+Other City
+2017
+
+Berlin
+2022 – Present
+
+2019 – 2022
+
+2018
+
+Hamburg
+2016
+
+2015
+
+2016 – 2018
+Munich

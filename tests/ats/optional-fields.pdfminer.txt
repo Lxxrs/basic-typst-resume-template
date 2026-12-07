@@ -1,0 +1,24 @@
+Minimal Resume
+
+Education
+
+Example University
+Computer Science
+
+Projects
+
+Name only
+
+URL only
+
+Dates only
+
+URL and dates (example.org)
+
+Certificate, Example Institute
+
+example.org
+
+2024
+
+2024
