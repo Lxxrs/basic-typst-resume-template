@@ -44,6 +44,8 @@ A barebones resume looks like this, which you can use to get started.
   accent-color: "#26428b",
   link-color: "#26428b",
   font: "New Computer Modern",
+  // "de" (German) or "id" (Indonesian) translates the dates and the GPA label.
+  lang: "en",
   paper: "us-letter",
   margin: 0.5in,
   author-position: left,
@@ -74,7 +76,7 @@ A barebones resume looks like this, which you can use to get started.
 #edu(
   institution: "Harvey Mudd College",
   location: "Claremont, CA",
-  dates: dates-helper(start-date: "Aug 2023", end-date: "May 2027"),
+  dates: dates-helper(start-date: "2023-08", end-date: "2027-05"),
   degree: "Bachelor's of Science, Computer Science and Mathematics",
 )
 - Cumulative GPA: 4.0\/4.0 | Dean's List, Harvey S. Mudd Merit Scholarship, National Merit Scholarship
@@ -86,7 +88,7 @@ A barebones resume looks like this, which you can use to get started.
   title: "Subatomic Shepherd and Caffeine Connoisseur",
   location: "Atomville, CA",
   company: "Microscopic Circus, Schrodinger's University",
-  dates: dates-helper(start-date: "May 2024", end-date: "Present"),
+  dates: dates-helper(start-date: "2024-05", end-date: "present"),
 )
 - more bullet points go here
 
@@ -99,6 +101,23 @@ The page is US Letter with 0.5 in margins. For A4, as used in most of Europe,
 set `paper: "a4"`; wider margins such as `margin: (x: 2cm, y: 1.5cm)` suit its
 narrower page. Text is left-aligned; `justify: true` stretches each line to
 the full width, which can leave wide gaps between words in short lines.
+
+## Languages
+
+`lang` sets the resume's language: `"en"` (English, the default), `"de"`
+(German) or `"id"` (Indonesian). It translates the few words the package prints
+itself:
+
+| | `"en"` | `"de"` | `"id"` |
+| --- | --- | --- | --- |
+| Dates | Aug 2023 – Present | Aug. 2023 – heute | Agu 2023 – Sekarang |
+| GPA label | GPA: 3.9 | Note: 1,3 | IPK: 3,85 |
+
+Dates are translated when you give `dates-helper` a `"YYYY-MM"` string, a
+`datetime`, or `"present"`, as in `dates-helper(start-date: "2023-08", end-date:
+"present")`. Any other text, such as `"Summer 2024"` or `"2025"`, prints as
+you typed it, and so do your section headings and bullets. Other languages
+still set hyphenation and quotes, but the package's own words stay English.
 
 ## Contact Fields
 
@@ -165,7 +184,7 @@ and each further `role` gets its own title, dates and bullets.
   company: "Acme Corp",
   location: "Berlin",
   title: "Senior Engineer",
-  dates: dates-helper(start-date: "2022", end-date: "Present"),
+  dates: dates-helper(start-date: "2022", end-date: "present"),
   company-first: true,
 )
 - Led the platform team
