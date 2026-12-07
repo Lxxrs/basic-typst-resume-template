@@ -12,13 +12,13 @@ This repo (`origin` = Lxxrs/basic-typst-resume-template) builds on two others:
 
 - **`upstream` = [stuxf/basic-typst-resume-template](https://github.com/stuxf/basic-typst-resume-template).** The fork follows it as closely as possible and merges it in rather than rebasing.
 - **`fork` = [joelfischerr/basic-typst-resume-template](https://github.com/joelfischerr/basic-typst-resume-template).** Selected commits get cherry-picked. Taken: the auto-formatter pass, the en dash for date ranges, the vertical header with `profile-image` and `nationality` (the vertical header was later removed; `profile-image` now goes beside the horizontal header), the spaced en dash. Not taken: "Prepare for standalone package", "Update to v0.2.11".
-- **Unmerged upstream PRs** get ported selectively. Taken: #40 (en dash, through joelfischerr's commits), #46 (`link-color`; the fork defaults it to `""`, which falls back to `accent-color`, where #46 defaults to blue), #45 (contact fields and username shortcuts only, rebuilt without `scienceicons`; icons are planned as bundled SVGs, see fork issue #15).
+- **Unmerged upstream PRs** get ported selectively. Taken: #40 (en dash, through joelfischerr's commits), #46 (`link-color`; the fork defaults it to `""`, which falls back to `accent-color`, where #46 defaults to blue), #45 (contact fields and username shortcuts, rebuilt without `scienceicons`; not taken: its `gitea` field, which duplicated `forgejo`).
 
 These Taken / Not taken lists are the record of what the fork already contains. Commit IDs change on cherry-pick, so git alone can't tell. To sync or port anything, use the `sync-upstream` skill (`skills/sync-upstream/`).
 
 Keep fork-specific changes additive and in upstream's style and parameter conventions, so they survive the next merge.
 
-The fork deliberately differs from upstream in a few defaults. These win over upstream in a merge: `justify: false` (upstream justifies), and a starter template that shows the profile photo. The fork also has a single, horizontal header: it dropped joelfischerr's vertical header on purpose, so don't port it back.
+The fork deliberately differs from upstream in a few defaults. These win over upstream in a merge: `justify: false` (upstream justifies), and a starter template that shows the profile photo. The fork also has a single, horizontal header: it dropped joelfischerr's vertical header on purpose, so don't port it back. Likewise, it dropped upstream's official ORCID logo (`src/assets/orcid.svg`, added in v0.2.10): every contact icon comes from `src/assets/icons/`, so keep the fork's side when a sync touches that file.
 
 ## Commands
 
