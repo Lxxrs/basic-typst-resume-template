@@ -16,7 +16,13 @@ Also available as [PDF](./example-resume.pdf).
 
 ## Quick Start
 
-A barebones resume looks like this, which you can use to get started.
+`typst init @preview/basic-resume:0.2.10` creates the starter template: `main.typ`
+with your details and settings, and a file per section in `sections/`. It is
+written in English, German and Indonesian at once: `lang` in `main.typ` picks
+the language, and `tr(en: …, de: …, id: …)` holds the text that differs (see
+[Languages](#languages)). For a resume in one language, write the text without `tr`.
+
+A barebones resume in a single file looks like this, which you can use to get started.
 
 ```typst
 #import "@preview/basic-resume:0.2.10": *
@@ -44,7 +50,7 @@ A barebones resume looks like this, which you can use to get started.
   accent-color: "#26428b",
   link-color: "#26428b",
   font: "New Computer Modern",
-  // "de" (German) or "id" (Indonesian) translates the dates and the GPA label.
+  // "de" (German) or "id" (Indonesian) translates the dates and section headings.
   lang: "en",
   paper: "us-letter",
   margin: 0.5in,
@@ -58,7 +64,8 @@ A barebones resume looks like this, which you can use to get started.
 )
 
 /*
-* Lines that start with == are formatted into section headings
+* #section("work") prints a section heading in the resume's language (see
+* Languages); for any other heading, start a line with ==
 * You can use the specific formatting functions if needed
 * The following formatting functions are listed below
 * #edu(dates: "", degree: "", gpa: "", institution: "", location: "")
@@ -71,7 +78,7 @@ A barebones resume looks like this, which you can use to get started.
 * #generic-two-by-two(top-left: "", top-right: "", bottom-left: "", bottom-right: "")
 * #generic-one-by-two(left: "", right: "")
 */
-== Education
+#section("education")
 
 #edu(
   institution: "Harvey Mudd College",
@@ -82,7 +89,7 @@ A barebones resume looks like this, which you can use to get started.
 - Cumulative GPA: 4.0\/4.0 | Dean's List, Harvey S. Mudd Merit Scholarship, National Merit Scholarship
 - Relevant Coursework: Data Structures, Program Development, Microprocessors, Abstract Algebra I: Groups and Rings, Linear Algebra, Discrete Mathematics, Multivariable & Single Variable Calculus, Principles and Practice of Comp Sci
 
-== Work Experience
+#section("work")
 
 #work(
   title: "Subatomic Shepherd and Caffeine Connoisseur",
@@ -105,7 +112,7 @@ the full width, which can leave wide gaps between words in short lines.
 ## Languages
 
 `lang` sets the resume's language: `"en"` (English, the default), `"de"`
-(German) or `"id"` (Indonesian). It translates the few words the package prints
+(German) or `"id"` (Indonesian). It translates the words the package prints
 itself:
 
 | | `"en"` | `"de"` | `"id"` |
@@ -116,8 +123,58 @@ itself:
 Dates are translated when you give `dates-helper` a `"YYYY-MM"` string, a
 `datetime`, or `"present"`, as in `dates-helper(start-date: "2023-08", end-date:
 "present")`. Any other text, such as `"Summer 2024"` or `"2025"`, prints as
-you typed it, and so do your section headings and bullets. Other languages
-still set hyphenation and quotes, but the package's own words stay English.
+you typed it.
+
+`section` prints a section heading in the resume's language, in place of
+`== Heading`: `#section("work")` is Work Experience, Berufserfahrung or
+Pengalaman Kerja. It takes these keys:
+
+| Key | `"en"` | `"de"` | `"id"` |
+| --- | --- | --- | --- |
+| `"summary"` | Summary | Profil | Ringkasan |
+| `"education"` | Education | Ausbildung | Pendidikan |
+| `"work"` | Work Experience | Berufserfahrung | Pengalaman Kerja |
+| `"projects"` | Projects | Projekte | Proyek |
+| `"skills"` | Skills | Kenntnisse | Keahlian |
+| `"languages"` | Languages | Sprachen | Bahasa |
+| `"certificates"` | Certificates | Zertifikate | Sertifikat |
+| `"publications"` | Publications | Publikationen | Publikasi |
+| `"awards"` | Awards | Auszeichnungen | Penghargaan |
+| `"volunteering"` | Volunteering | Ehrenamt | Pengalaman Relawan |
+| `"extracurriculars"` | Extracurricular Activities | Außeruniversitäres Engagement | Kegiatan Ekstrakurikuler |
+
+Any other heading takes its text in each language, as in
+`#section(en: "Hobbies", de: "Hobbys")`; in a resume in one language,
+`== Hobbies` works as well. The alt text of the photo and the contact icons,
+which screen readers read, follows `lang` too. Other languages get the English
+words, while hyphenation and quotation marks still follow `lang`.
+
+`tr` does the same for your own text, so you can keep one resume in several
+languages. Whatever reads the same in all of them, such as names, places and
+dates, you write once:
+
+```typst
+#work(
+  title: tr(en: "Software Engineer", de: "Softwareentwickler"),
+  company: "Acme Corp",
+  location: "Berlin",
+  dates: dates-helper(start-date: "2023-08", end-date: "present"),
+)
+#tr(
+  en: [
+    - Built the billing platform for two million customers
+  ],
+  de: [
+    - Aufbau der Abrechnungsplattform für zwei Millionen Kunden
+  ],
+)
+```
+
+A language without its own text gets the English one, or else the first one
+given. The starter template is written this way, in all three languages.
+
+Each language is one file in `src/lang/`. To add one, translate `en.toml` into
+`src/lang/<code>.toml` and add the code to `languages` in `src/i18n.typ`.
 
 ## Contact Fields
 
@@ -199,7 +256,7 @@ exported from Zotero or Google Scholar. `full: true` shows every entry, not
 only cited ones, and a show rule puts your own name in bold:
 
 ```typst
-== Publications
+#section("publications")
 
 #show "S. Xu": strong
 #bibliography("publications.bib", full: true, title: none, style: "ieee")

@@ -1,3 +1,5 @@
+#import "i18n.typ": format-date, localized-date, translation
+
 #let web-url(url) = {
   let folded = lower(url)
   if folded.starts-with("http://") or folded.starts-with("https://") {
@@ -119,7 +121,7 @@
 
 // The icon of a contact field, followed by a small gap. The icons in
 // assets/icons/ (Font Awesome Free, CC BY 4.0, and dblp from Simple Icons, CC0)
-// are drawn in the given color.
+// are drawn in the given color, with alt as the text screen readers read.
 //
 // After a separator, an invisible text "|" sits in the middle of the gap
 // between the two items' text. PDF text extraction (pdftotext, pdfminer) starts
@@ -128,14 +130,14 @@
 // With it, the text reads "a | b", as on a resume without icons. Each half of
 // the gap is (2 * contact-gap + contact-bar + 0.8em + 0.3em - the "|") / 2,
 // about 0.93em, so contact-gap can't grow past 0.5em.
-#let contact-icon(name, color, separator: true) = {
+#let contact-icon(name, color, alt, separator: true) = {
   let svg = read("assets/icons/" + name + ".svg").replace("currentColor", color.to-hex())
   // Every icon fits a 0.8em square, so the gaps stay within the budget below.
   let icon = box(
     baseline: 0.1em,
     width: 0.8em,
     height: 0.8em,
-    image(bytes(svg), format: "svg", width: 100%, height: 100%, fit: "contain", alt: name),
+    image(bytes(svg), format: "svg", width: 100%, height: 100%, fit: "contain", alt: alt),
   )
   let after = 0.3em
   if not separator { return [#icon#h(after)] }
@@ -147,31 +149,6 @@
     [#h(shift)#pipe#h(-shift - pipe-width)#icon#h(after)]
   }
 }
-
-// The words the package prints itself, by language (the resume's `lang`).
-// Other languages get English. Months follow each language's usual
-// abbreviations: German with the Duden periods, Indonesian as in KBBI.
-#let translations = (
-  en: (
-    gpa: "GPA",
-    photo: "Photo of ",
-    present: "Present",
-    months: ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"),
-  ),
-  de: (
-    gpa: "Note",
-    photo: "Foto von ",
-    present: "heute",
-    months: ("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."),
-  ),
-  id: (
-    gpa: "IPK",
-    photo: "Foto ",
-    present: "Sekarang",
-    months: ("Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"),
-  ),
-)
-#let translation(lang) = translations.at(lang, default: translations.en)
 
 #let resume(
   author: "",
@@ -321,7 +298,7 @@
         item
       } else {
         let color = rgb(if link-color == "" { accent-color } else { link-color })
-        [#contact-icon(name, color, separator: i > 0)#item]
+        [#contact-icon(name, color, translation(lang).icons.at(name), separator: i > 0)#item]
       }
     })
 
@@ -380,7 +357,7 @@
             width: photo-size,
             height: photo-size,
             fit: "cover",
-            alt: translation(lang).photo + author,
+            alt: translation(lang).photo.replace("{name}", author),
           ),
         ),
       )
@@ -422,20 +399,6 @@
   [
     #left #h(1fr) #right
   ]
-}
-
-// A date in the resume's language: a datetime or "YYYY-MM" becomes month and
-// year ("Aug 2023", "Aug. 2023", "Agu 2023"), and "present" (any case) the
-// word for an ongoing role. Other text, like "Summer 2024", stays as typed.
-#let iso-month = regex("^(\\d{4})-(0[1-9]|1[0-2])$")
-#let localized-date(date) = type(date) == datetime or lower(date) == "present" or date.match(iso-month) != none
-#let format-date(date, words) = {
-  if type(date) == datetime { return words.months.at(date.month() - 1) + " " + str(date.year()) }
-  if lower(date) == "present" { return words.present }
-  let iso = date.match(iso-month)
-  if iso == none { return date }
-  let (year, month) = iso.captures.map(int)
-  words.months.at(month - 1) + " " + str(year)
 }
 
 // Cannot just use normal -- ligature because ligatures are disabled for good reasons

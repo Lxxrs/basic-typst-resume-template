@@ -1,6 +1,6 @@
 #import "../../src/lib.typ": *
 
-// Indonesian: months, "Sekarang" for an ongoing role, and "IPK" for the GPA.
+// Indonesian: months, "Sekarang" for an ongoing role, "IPK" for the GPA, and section headings.
 #show: resume.with(
   author: "Siti Rahayu",
   lang: "id",
@@ -9,7 +9,7 @@
   profile-image: read("/template/profile.jpg", encoding: none),
 )
 
-== Pendidikan
+#section("education")
 
 #edu(
   institution: "Universitas Indonesia",
@@ -19,7 +19,7 @@
   gpa: "3,85/4,00",
 )
 
-== Pengalaman Kerja
+#section("work")
 
 #work(
   title: "Pengembang Perangkat Lunak",

@@ -1,0 +1,53 @@
+# English: the words the package prints itself. Another language gets any word
+# its file leaves out from here, and a language without a file gets them all.
+
+# dates-helper prints a "YYYY-MM" date or a datetime as month and year, with
+# the months abbreviated as Unicode's CLDR writes them before a year.
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+# dates-helper's end date "present", for an ongoing role.
+present = "Present"
+# The label before the gpa of edu and degree, as in "GPA: 3.9".
+gpa = "GPA"
+# The profile photo's alt text, which screen readers read; {name} is the author.
+photo = "Photo of {name}"
+
+# section(key) prints a section heading, e.g. section("work"). For any other
+# heading, a resume writes == Heading.
+[sections]
+summary = "Summary"
+education = "Education"
+work = "Work Experience"
+projects = "Projects"
+skills = "Skills"
+languages = "Languages"
+certificates = "Certificates"
+publications = "Publications"
+awards = "Awards"
+volunteering = "Volunteering"
+extracurriculars = "Extracurricular Activities"
+
+# The alt text of each contact icon, which screen readers read before the
+# item. Names of services read the same in every language, so only this file
+# lists them.
+[icons]
+pronouns = "Pronouns"
+phone = "Phone"
+location = "Location"
+nationality = "Nationality"
+email = "Email"
+personal-site = "Website"
+github = "GitHub"
+gitlab = "GitLab"
+codeberg = "Codeberg"
+forgejo = "Forgejo"
+linkedin = "LinkedIn"
+mastodon = "Mastodon"
+bluesky = "Bluesky"
+matrix = "Matrix"
+signal = "Signal"
+threema = "Threema"
+discord = "Discord"
+google-scholar = "Google Scholar"
+researchgate = "ResearchGate"
+dblp = "dblp"
+orcid = "ORCID"
