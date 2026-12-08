@@ -22,9 +22,9 @@ update *args:
 package target:
   ./scripts/package "{{target}}"
 
-# format all Typst files with the hook's pinned typstyle (see prek.toml)
+# format all Typst files with the hook's pinned typstyle (see prek.toml), new ones included
 fmt:
-  prek run typstyle --all-files
+  git ls-files -z --cached --others --exclude-standard -- '*.typ' | prek run typstyle --files0-from -
 
 # install the prek git hooks (pre-commit, commit-msg, pre-push)
 hooks:
