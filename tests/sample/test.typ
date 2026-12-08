@@ -5,7 +5,7 @@
 #show: resume.with(
   author: "Stephen Xu",
   jobtitle: "Software Engineer",
-  profile-image: read("/template/assets/profile.jpg", encoding: none),
+  profile-image: read("/template/assets/profile.svg", encoding: none),
   location: "San Diego, CA",
   email: "stxu@hmc.edu",
   github: "github.com/stuxf",

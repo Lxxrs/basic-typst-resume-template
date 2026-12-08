@@ -27,8 +27,8 @@ Also available as [PDF](./example-resume.pdf).
 
 - `main.typ` holds your details and settings, and the order of the sections.
 - `sections/` holds a file per section with its entries: the text of your resume.
-- `assets/profile.jpg` is the photo beside the header. Replace it with yours, or
-  remove its line in `main.typ`.
+- `assets/` holds the photo beside the header. Put yours there and name it in
+  `main.typ`, in place of the placeholder `profile.svg`.
 - `package.typ` imports the package for all the other files, so a new version is
   one line to change.
 
@@ -289,13 +289,14 @@ the diameter instead. Text lower than the photo is centered beside it.
 #show: resume.with(
   author: name,
   jobtitle: "Software Engineer",
-  profile-image: read("assets/profile.jpg", encoding: none),
+  profile-image: read("assets/photo.jpg", encoding: none),
   // ... the rest of your options
 )
 ```
 
 `profile-image` defaults to `none` (no photo). The starter template sets it to
-its placeholder `assets/profile.jpg`, so replace that file with your photo, or remove the line.
+a placeholder, `assets/profile.svg`: put your photo in `assets/` and name it
+there instead, or remove the line.
 
 ## License
 
