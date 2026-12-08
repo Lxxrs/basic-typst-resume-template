@@ -2,9 +2,16 @@
 
 <div align="center">Version 0.2.10</div>
 
-This is a template for a simple resume with an optional photo. The original template is taken from [stuxf](https://github.com/stuxf/basic-typst-resume-template) which in turn has taken inspiration from [Jake's Resume](https://github.com/jakegut/resume) and [guided-resume-starter-cgc](https://typst.app/universe/package/guided-resume-starter-cgc/). I hope this template can be useful to others as well.
+A simple, ATS-friendly resume template for [Typst](https://typst.app). It builds on [stuxf's basic-resume](https://github.com/stuxf/basic-typst-resume-template), which took its inspiration from [Jake's Resume](https://github.com/jakegut/resume) and [guided-resume-starter-cgc](https://typst.app/universe/package/guided-resume-starter-cgc/). I hope it's useful to others as well.
 
-This fork adds the option for a photo. Additionally, it contains [PR#40](https://github.com/stuxf/basic-typst-resume-template/pull/40) fixing the em dashes in the dates.
+This fork adds:
+
+- An optional round photo beside the header, and an optional job title below your name ([Profile Photo Header](#profile-photo-header)).
+- An icon before each contact item, and more contact fields, from GitLab and Mastodon to Google Scholar and dblp ([Contact Fields](#contact-fields)).
+- English, German and Indonesian. Dates, section headings and the package's other words follow `lang`, and `tr` keeps one resume in several languages ([Languages](#languages)).
+- Several degrees or roles at one school or employer ([Several Degrees or Roles at One Place](#several-degrees-or-roles-at-one-place)).
+- Smaller things: the GPA shows next to the degree, links get a color of their own, margins and justified text are settings ([Page Layout](#page-layout)), and date ranges use an en dash.
+- Checks of what an ATS reads. Every change is tested against the text that pdftotext and pdfminer extract, and the template compiles as accessible PDF/UA-1 (`typst compile --pdf-standard ua-1`).
 
 Install this fork locally by running `just install`, then import it as `@local/basic-resume:0.2.10` instead of `@preview/basic-resume:0.2.10`. The official package from Typst Universe stays untouched.
 
