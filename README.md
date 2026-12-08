@@ -197,8 +197,9 @@ without `https://`, and every item links to the full address.
 
 | Field | Example value | Shown as |
 |---|---|---|
-| `pronouns`, `location`, `nationality` | `"they/them"` | they/them |
+| `pronouns` | `"they/them"` | they/them |
 | `phone` | `"+1 (xxx) xxx-xxxx"` | +1 (xxx) xxx-xxxx (linked as `tel:`) |
+| `location`, `nationality` | `"San Diego, CA"` | San Diego, CA |
 | `email` | `"stxu@hmc.edu"` | stxu@hmc.edu (linked as `mailto:`) |
 | `github`, `gitlab`, `codeberg` | `"stuxf"` or `"github.com/stuxf"` | github.com/stuxf |
 | `forgejo` | `"git.example.org/stuxf"` (self-hosted, so with the address) | git.example.org/stuxf |
