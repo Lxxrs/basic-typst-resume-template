@@ -1,9 +1,34 @@
-#import "contact.typ": (
-  bluesky-item, contact-icon, contact-separator, google-scholar-item, mastodon-item, matrix-item, messenger-item,
-  profile-item, threema-item,
-)
+#import "contact.typ": contact-line
 #import "i18n.typ": translation
-#import "links.typ": web-link
+
+// The header with a circular photo to its right, as high as the header but at
+// least 3cm, or `size` across. A header lower than the photo is centered beside it.
+#let photo-beside(header, photo, size: auto, stroke: none, alt: none) = layout(region => {
+  let gutter = 25pt
+  let diameter = size
+  if diameter == auto {
+    // The text column narrows by the photo's width, which can wrap the
+    // text and make it higher, so settle the size in a few passes.
+    diameter = 3cm
+    for _ in range(3) {
+      diameter = calc.max(3cm, measure(header, width: region.width - gutter - diameter).height)
+    }
+  }
+  grid(
+    columns: (1fr, diameter),
+    column-gutter: gutter,
+    align: horizon,
+    header,
+    box(
+      width: diameter,
+      height: diameter,
+      radius: diameter / 2,
+      clip: true,
+      stroke: stroke,
+      image(photo, width: diameter, height: diameter, fit: "cover", alt: alt),
+    ),
+  )
+})
 
 #let resume(
   author: "",
@@ -84,6 +109,9 @@
     paper: paper,
   )
 
+  // Links, and the contact icons, take link-color, or accent-color if it's "".
+  let link-fill = rgb(if link-color == "" { accent-color } else { link-color })
+
   // Link styles
   show link: underline
 
@@ -92,9 +120,7 @@
     fill: rgb(accent-color),
   )
 
-  show link: set text(
-    fill: rgb(if link-color == "" { accent-color } else { link-color }),
-  )
+  show link: set text(fill: link-fill)
 
   // Name will be aligned left, bold and big
   show heading.where(level: 1): it => [
@@ -106,58 +132,7 @@
     #pad(it.body)
   ]
 
-  // Personal Info Helper
-  let contact-item(value, link-type: "") = {
-    if value != "" {
-      if link-type != "" {
-        link(link-type + value, value)
-      } else {
-        value
-      }
-    }
-  }
-
-  // Each contact item with the name of its icon. Without icons, labels name the
-  // services whose text doesn't.
-  let labeled = not contact-icons
-  let items = (
-    ("pronouns", contact-item(pronouns)),
-    ("phone", contact-item(phone, link-type: "tel:")),
-    ("location", contact-item(location)),
-    ("nationality", contact-item(nationality)),
-    ("email", contact-item(email, link-type: "mailto:")),
-    ("github", profile-item(github, "github.com/")),
-    ("gitlab", profile-item(gitlab, "gitlab.com/")),
-    ("codeberg", profile-item(codeberg, "codeberg.org/")),
-    ("forgejo", web-link(forgejo)),
-    ("linkedin", profile-item(linkedin, "linkedin.com/in/")),
-    ("mastodon", mastodon-item(mastodon)),
-    ("bluesky", bluesky-item(bluesky)),
-    ("matrix", matrix-item(matrix)),
-    ("signal", messenger-item("Signal", signal, labeled: labeled)),
-    ("threema", threema-item(threema, labeled: labeled)),
-    ("discord", messenger-item("Discord", discord, labeled: labeled)),
-    ("personal-site", web-link(personal-site)),
-    ("google-scholar", google-scholar-item(google-scholar, labeled: labeled)),
-    ("researchgate", profile-item(researchgate, "researchgate.net/profile/")),
-    ("dblp", profile-item(dblp, "dblp.org/pid/")),
-    (
-      "orcid",
-      profile-item(orcid, "orcid.org/"),
-    ),
-  )
-    .filter(((name, item)) => item != none)
-    .enumerate()
-    .map(((i, (name, item))) => {
-      if not contact-icons {
-        item
-      } else {
-        let color = rgb(if link-color == "" { accent-color } else { link-color })
-        [#contact-icon(name, color, translation(lang).icons.at(name), separator: i > 0)#item]
-      }
-    })
-
-  let author-block = {
+  let header = {
     // Level 1 Heading
     [= #(author)]
     // Personal Info, with the job title (if any) on the line above it. No
@@ -167,58 +142,48 @@
         #if jobtitle != "" [
           #text(weight: 700, size: 1.2em, fill: rgb(accent-color))[#jobtitle] \
         ]
-        #{
-          // A line can break only after a separator, so a wrapped line ends
-          // with "|" (or the bar) instead of starting with it.
-          let shown = items.map(box)
-          if contact-icons {
-            shown.join(contact-separator)
-          } else {
-            shown.join("\u{a0}\u{a0}|  ")
-          }
-        }
+        #contact-line(
+          (
+            pronouns: pronouns,
+            phone: phone,
+            location: location,
+            nationality: nationality,
+            email: email,
+            github: github,
+            gitlab: gitlab,
+            codeberg: codeberg,
+            forgejo: forgejo,
+            linkedin: linkedin,
+            mastodon: mastodon,
+            bluesky: bluesky,
+            matrix: matrix,
+            signal: signal,
+            threema: threema,
+            discord: discord,
+            personal-site: personal-site,
+            google-scholar: google-scholar,
+            researchgate: researchgate,
+            dblp: dblp,
+            orcid: orcid,
+          ),
+          icons: contact-icons,
+          color: link-fill,
+          lang: lang,
+        )
       ],
     )
   }
 
-  // An optional profile photo to the right of the header, as high as the text
-  // next to it but at least 3cm, or of the size given. Text lower than the
-  // photo is centered beside it.
-  if profile-image != none {
-    layout(size => {
-      let gutter = 25pt
-      let photo-size = profile-image-size
-      if photo-size == auto {
-        // The text column narrows by the photo's width, which can wrap the
-        // text and make it higher, so settle the size in a few passes.
-        photo-size = 3cm
-        for _ in range(3) {
-          photo-size = calc.max(3cm, measure(author-block, width: size.width - gutter - photo-size).height)
-        }
-      }
-      grid(
-        columns: (1fr, photo-size),
-        column-gutter: gutter,
-        align: horizon,
-        author-block,
-        box(
-          width: photo-size,
-          height: photo-size,
-          radius: photo-size / 2,
-          clip: true,
-          stroke: 1pt + rgb(accent-color),
-          image(
-            profile-image,
-            width: photo-size,
-            height: photo-size,
-            fit: "cover",
-            alt: translation(lang).photo.replace("{name}", author),
-          ),
-        ),
-      )
-    })
+  if profile-image == none {
+    header
   } else {
-    author-block
+    photo-beside(
+      header,
+      profile-image,
+      size: profile-image-size,
+      stroke: 1pt + rgb(accent-color),
+      alt: translation(lang).photo.replace("{name}", author),
+    )
   }
 
   // Main body.
