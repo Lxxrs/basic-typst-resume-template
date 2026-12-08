@@ -8,17 +8,17 @@ A Typst package (`basic-resume`, see `typst.toml`) that provides an ATS-friendly
 
 ## Fork lineage
 
-This repo (`origin` = Lxxrs/basic-typst-resume-template) builds on two others:
+This repo (`origin` = Lxxrs/basic-typst-resume-template) started as a fork and now develops on its own. Its sources stay as remotes, and a change from them gets ported by hand when it's wanted:
 
-- **`upstream` = [stuxf/basic-typst-resume-template](https://github.com/stuxf/basic-typst-resume-template).** The fork follows it as closely as possible and merges it in rather than rebasing.
-- **`fork` = [joelfischerr/basic-typst-resume-template](https://github.com/joelfischerr/basic-typst-resume-template).** Selected commits get cherry-picked. Taken: the auto-formatter pass, the en dash for date ranges, the vertical header with `profile-image` and `nationality` (the vertical header was later removed; `profile-image` now goes beside the horizontal header), the spaced en dash. Not taken: "Prepare for standalone package", "Update to v0.2.11".
-- **Unmerged upstream PRs** get ported selectively. Taken: #40 (en dash, through joelfischerr's commits), #46 (`link-color`; the fork defaults it to `""`, which falls back to `accent-color`, where #46 defaults to blue), #45 (contact fields and username shortcuts, rebuilt without `scienceicons`; not taken: its `gitea` field, which duplicated `forgejo`).
+- **`upstream` = [stuxf/basic-typst-resume-template](https://github.com/stuxf/basic-typst-resume-template).** Merged in up to 2026-11-27; anything later gets ported, not merged.
+- **`fork` = [joelfischerr/basic-typst-resume-template](https://github.com/joelfischerr/basic-typst-resume-template).** Taken: the auto-formatter pass, the en dash for date ranges, `profile-image` and `nationality` (from its vertical header, which was later removed), the spaced en dash. Not taken: "Prepare for standalone package", "Update to v0.2.11".
+- **Unmerged upstream PRs.** Taken: #40 (en dash, through joelfischerr's commits), #46 (`link-color`; it defaults to `""`, which falls back to `accent-color`, where #46 defaults to blue), #45 (contact fields and username shortcuts, rebuilt without `scienceicons`; not taken: its `gitea` field, which duplicated `forgejo`).
 
-These Taken / Not taken lists are the record of what the fork already contains. Commit IDs change on cherry-pick, so git alone can't tell. To sync or port anything, use the `sync-upstream` skill (`skills/sync-upstream/`).
+These Taken / Not taken lists are the record of what the repo already contains: a ported change gets a new commit ID, so git alone can't tell. To port anything, use the `sync-upstream` skill (`skills/sync-upstream/`).
 
-Keep fork-specific changes additive and in upstream's style and parameter conventions, so they survive the next merge.
+The code is organized for this repo, not to match upstream's files. What stays compatible is the public interface: basic-resume's function and parameter names, so a document written for it keeps working here. Add names freely; renaming or removing one is a breaking change (`feat!:`).
 
-The fork deliberately differs from upstream in a few defaults. These win over upstream in a merge: `justify: false` (upstream justifies), and a starter template that shows the profile photo. The fork also has a single, horizontal header: it dropped joelfischerr's vertical header on purpose, so don't port it back. Likewise, it dropped upstream's official ORCID logo (`src/assets/orcid.svg`, added in v0.2.10): every contact icon comes from `src/assets/icons/`, so keep the fork's side when a sync touches that file.
+A port keeps this repo's deliberate differences: `justify: false` (upstream justifies), a starter template that shows the profile photo, a single horizontal header (joelfischerr's vertical header was dropped on purpose), and contact icons only from `src/assets/icons/` (upstream's `src/assets/orcid.svg`, from v0.2.10, was dropped).
 
 ## Commands
 
@@ -38,7 +38,7 @@ The fork deliberately differs from upstream in a few defaults. These win over up
 ## Architecture
 
 - `src/lib.typ` is the package entrypoint. It only re-exports named lists from `src/resume.typ` and `src/i18n.typ`. **A new public function must be added to one of those import lists**, or package users can't see it.
-- `src/resume.typ` holds the layout, in upstream's shape:
+- `src/resume.typ` holds the layout:
   - `resume(...)` is the `#show: resume.with(...)` template. It sets page and text, builds the header, and styles `==` headings (small caps + rule). The level-1 heading is the author name.
   - The header: name, an optional job title, then one `|`-joined contact line, plus an optional circular photo on the right, sized via `measure()` to match the text block's height. An assertion enforces that `profile-image` is `bytes`.
   - `contact-item` renders each optional contact field. An empty string `""` means "omit". Every optional parameter in this package uses the `""`-means-absent convention, not `none` (except `profile-image`).

@@ -204,7 +204,7 @@
       "sourceType": "github"
     },
     "sync-upstream": {
-      "computedHash": "f41d6c9adbe691912343155881911f06bb3dab9834831e1651a52d15827e0434",
+      "computedHash": "fd4c534bc822e4df54a0210b848a76e338ac45b28d303c6b0c3461befedefb5f",
       "source": "./skills",
       "sourceType": "local"
     },
