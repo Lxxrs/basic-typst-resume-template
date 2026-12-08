@@ -36,9 +36,9 @@
   margin: 0.5in,
   author-position: left,
   personal-info-position: left,
-  // A circular profile photo to the right of the header. Replace assets/profile.jpg
-  // with your own photo, or remove this line for a resume without one.
-  profile-image: read("assets/profile.jpg", encoding: none),
+  // A circular profile photo to the right of the header: put your photo in
+  // assets/ and name it here, or remove this line for a resume without one.
+  profile-image: read("assets/profile.svg", encoding: none),
   // Uncomment for a job title below your name.
   // jobtitle: tr(en: "Software Engineer", de: "Softwareentwickler", id: "Pengembang Perangkat Lunak"),
 )

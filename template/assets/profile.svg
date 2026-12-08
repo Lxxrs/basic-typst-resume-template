@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <!-- The starter template's placeholder photo: put your own in assets/ instead. -->
+  <rect width="240" height="240" fill="#e3e7ef"/>
+  <circle cx="120" cy="96" r="44" fill="#9aa6bd"/>
+  <path d="M32 240a88 88 0 0 1 176 0z" fill="#9aa6bd"/>
+</svg>
