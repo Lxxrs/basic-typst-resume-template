@@ -1,5 +1,6 @@
 // The rules behind tr, section and the package's words in each language.
 #import "../../src/i18n.typ": format-date, languages, pick, translation
+#import "../../src/lib.typ": dates-helper, tr
 
 // tr and section(en: ...) pick the resume's language, else English, else the
 // first text given.
@@ -20,3 +21,9 @@
 #assert.eq(format-date(datetime(year: 2023, month: 3, day: 1), translation("id")), "Mar 2023")
 #assert.eq(format-date("PRESENT", translation("id")), "Sekarang")
 #assert.eq(format-date("Summer 2024", translation("de")), "Summer 2024")
+
+// Content, such as a date written with tr, stays as given, also next to a
+// date that is translated.
+#assert.eq(format-date([Fall 2024], translation("de")), [Fall 2024])
+#dates-helper(start-date: tr(en: "Summer 2024", de: "Sommer 2024"), end-date: "present")
+#dates-helper(start-date: "2023-08", end-date: [Fall 2024])
