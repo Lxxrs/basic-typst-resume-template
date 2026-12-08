@@ -42,7 +42,7 @@ Where things go:
 - `src/` is the package: its Typst modules, the words it prints (`src/lang/`), and the contact icons (`src/assets/icons/`, SVG files from Font Awesome Free, and dblp from Simple Icons, drawn in the link color). The package has no external dependencies; keep it that way.
 - `template/` is the starter that `typst init` copies. `main.typ` holds the personal details and settings, then includes one file per section from `sections/`. The sample is written in every language of `src/lang/` at once, with `tr()` for the text that differs, so a change to the sample needs its text in each language. `package.typ` holds the template's one import of `@preview/basic-resume:<version>` (not a relative path), which the other files import. `scripts/check` fails if any import of the package in `template/` names another version than typst.toml, and compiles the template in every language.
 - `tests/` holds the Tytanic tests, in one folder per module they cover, and the ATS snapshots (`tests/ats/`).
-- `scripts/` holds the packaging and the checks that the `just` recipes run.
+- `scripts/` holds the packaging and the checks that the `just` recipes run. `scripts/packaged.py` holds the steps that `check`, `ats` and `assets` share: building the package, initializing its template in every language, and the compile flags.
 
 The modules of `src/`, one concern each:
 
