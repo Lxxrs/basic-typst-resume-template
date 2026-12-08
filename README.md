@@ -23,91 +23,95 @@ Also available as [PDF](./example-resume.pdf).
 
 ## Quick Start
 
-`typst init @preview/basic-resume:0.2.10` creates the starter template: `main.typ`
-with your details and settings, and a file per section in `sections/`. It is
-written in English, German and Indonesian at once: `lang` in `main.typ` picks
-the language, and `tr(en: …, de: …, id: …)` holds the text that differs (see
-[Languages](#languages)). For a resume in one language, write the text without `tr`.
+`typst init @preview/basic-resume:0.2.10` creates the starter template:
 
-A barebones resume in a single file looks like this, which you can use to get started.
+- `main.typ` holds your details and settings, and the order of the sections.
+- `sections/` holds a file per section with its entries: the text of your resume.
+- `assets/profile.jpg` is the photo beside the header. Replace it with yours, or
+  remove its line in `main.typ`.
+- `package.typ` imports the package for all the other files, so a new version is
+  one line to change.
+
+The template is written in English, German and Indonesian at once: `lang` in
+`main.typ` picks the language, and `tr(en: …, de: …, id: …)` holds the text
+that differs (see [Languages](#languages)). For a resume in one language, write
+the text without `tr`.
+
+A resume in a single file needs no more than this:
 
 ```typst
 #import "@preview/basic-resume:0.2.10": *
 
-// Put your personal information here, replacing mine
-#let name = "Stephen Xu"
-#let location = "San Diego, CA"
-#let email = "stxu@hmc.edu"
-#let github = "github.com/stuxf"
-#let linkedin = "linkedin.com/in/stuxf"
-#let phone = "+1 (xxx) xxx-xxxx"
-#let personal-site = "stuxf.dev"
-
 #show: resume.with(
-  author: name,
-  // All the lines below are optional.
-  // For example, if you want to to hide your phone number:
-  // feel free to comment those lines out and they will not show.
-  location: location,
-  email: email,
-  github: github,
-  linkedin: linkedin,
-  phone: phone,
-  personal-site: personal-site,
+  author: "Stephen Xu",
+  location: "San Diego, CA",
+  email: "stxu@hmc.edu",
+  github: "stuxf",
   accent-color: "#26428b",
-  link-color: "#26428b",
-  font: "New Computer Modern",
-  // "de" (German) or "id" (Indonesian) translates the dates and section headings.
-  lang: "en",
-  paper: "us-letter",
-  margin: 0.5in,
-  author-position: left,
-  personal-info-position: left,
-  // A circular profile photo to the right of the header. Replace assets/profile.jpg
-  // with your own photo, or remove this line for a resume without one.
-  profile-image: read("assets/profile.jpg", encoding: none),
-  // Uncomment for a job title below your name.
-  // jobtitle: "Software Engineer",
 )
-
-/*
-* #section("work") prints a section heading in the resume's language (see
-* Languages); for any other heading, start a line with ==
-* You can use the specific formatting functions if needed
-* The following formatting functions are listed below
-* #edu(dates: "", degree: "", gpa: "", institution: "", location: "")
-* #degree(dates: "", degree: "", gpa: "") for a further degree, directly below an edu
-* #work(company: "", dates: "", location: "", title: "", company-first: false)
-* #role(dates: "", title: "") for a further role, below a company-first work
-* #project(dates: "", name: "", role: "", url: "")
-* #extracurriculars(activity: "", dates: "")
-* There are also the following generic functions that don't apply any formatting
-* #generic-two-by-two(top-left: "", top-right: "", bottom-left: "", bottom-right: "")
-* #generic-one-by-two(left: "", right: "")
-*/
-#section("education")
-
-#edu(
-  institution: "Harvey Mudd College",
-  location: "Claremont, CA",
-  dates: dates-helper(start-date: "2023-08", end-date: "2027-05"),
-  degree: "Bachelor's of Science, Computer Science and Mathematics",
-)
-- Cumulative GPA: 4.0\/4.0 | Dean's List, Harvey S. Mudd Merit Scholarship, National Merit Scholarship
-- Relevant Coursework: Data Structures, Program Development, Microprocessors, Abstract Algebra I: Groups and Rings, Linear Algebra, Discrete Mathematics, Multivariable & Single Variable Calculus, Principles and Practice of Comp Sci
 
 #section("work")
 
 #work(
-  title: "Subatomic Shepherd and Caffeine Connoisseur",
-  location: "Atomville, CA",
-  company: "Microscopic Circus, Schrodinger's University",
+  title: "Software Engineer",
+  company: "Acme Corp",
+  location: "San Diego, CA",
   dates: dates-helper(start-date: "2024-05", end-date: "present"),
 )
-- more bullet points go here
-
-// ... more headers and stuff below
+- Built the billing platform for two million customers
 ```
+
+## Reference
+
+Options and the parts of an entry are named, and all of them are optional. A
+text left out, or given as `""`, doesn't show.
+
+### Options of `resume`
+
+| Option | Default | Sets |
+|---|---|---|
+| `author` | `""` | Your name: the resume's heading, and the PDF's title and author |
+| `jobtitle` | `""` | A line below your name |
+| `pronouns`, `phone`, `location`, `email`, `github`, … | `""` | Your contact details, see [Contact Fields](#contact-fields) |
+| `contact-icons` | `true` | An icon before each contact detail |
+| `profile-image`, `profile-image-size` | `none`, `auto` | A round photo beside the header, see [Profile Photo Header](#profile-photo-header) |
+| `lang` | `"en"` | The language of dates, headings and labels, see [Languages](#languages) |
+| `accent-color` | `"#000000"` | The color of your name, the job title and the section headings |
+| `link-color` | `""` | The color of links and contact icons; `""` takes `accent-color` |
+| `font` | `"New Computer Modern"` | The font |
+| `font-size` | `10pt` | The size of the text |
+| `author-font-size` | `20pt` | The size of your name |
+| `author-position` | `left` | Where your name sits: `left`, `center` or `right` |
+| `personal-info-position` | `left` | Where the job title and contact details sit |
+| `paper` | `"us-letter"` | The paper size, see [Page Layout](#page-layout) |
+| `margin` | `0.5in` | A length for all sides, or one per direction like `(x: 2cm, y: 1.5cm)` |
+| `justify` | `false` | Whether lines stretch to the full width |
+
+### Entries
+
+An entry is one function. Its bullets follow it as a list (`- …`).
+
+| Entry | Parts | Shows |
+|---|---|---|
+| `edu` | `institution`, `location`, `degree`, `gpa`, `dates`, `consistent: false` | The institution, with the location on the right; below, the degree and GPA, with the dates. `consistent: true` swaps the dates and the location, as in `work` |
+| `degree` | `degree`, `gpa`, `dates` | A further degree below an `edu`, see [Several Degrees or Roles at One Place](#several-degrees-or-roles-at-one-place) |
+| `work` | `title`, `company`, `location`, `dates`, `company-first: false` | The title, with the dates on the right; below, the company, with the location. `company-first: true` puts the company on top, for several `role`s |
+| `role` | `title`, `dates` | A further role below a `work` with `company-first: true` |
+| `project` | `name`, `role`, `url`, `dates` | The name (after the role, if given), with the dates on the right. The URL follows the name, or stands on the right when there are no dates |
+| `certificates` | `name`, `issuer`, `url`, `date` | The name, issuer and URL, with the date on the right |
+| `extracurriculars` | `activity`, `dates` | The activity, with the dates on the right |
+| `generic-two-by-two` | `top-left`, `top-right`, `bottom-left`, `bottom-right` | Two lines, each with text on the left and on the right, without formatting |
+| `generic-one-by-two` | `left`, `right` | One such line |
+
+### Dates, Headings and Your Own Text
+
+| Function | Gives |
+|---|---|
+| `dates-helper(start-date: "2023-08", end-date: "present")` | A date range with an en dash in the resume's language: Aug 2023 – Present |
+| `section("work")` | A section heading in the resume's language; `section(en: "Hobbies", de: "Hobbys")` for any other heading |
+| `tr(en: [Skills], de: [Kenntnisse])` | Your own text in the resume's language |
+
+[Languages](#languages) explains all three.
 
 ## Page Layout
 
