@@ -1,39 +1,33 @@
 ---
 name: sync-upstream
-description: Sync this fork with its sources. Use it to merge new upstream (stuxf) commits, port an unmerged upstream pull request, or cherry-pick commits from joelfischerr's fork.
+description: Port changes from this repo's sources by hand. Use it for new upstream (stuxf) commits, an unmerged upstream pull request, or commits from joelfischerr's fork.
 ---
 
 # Sync upstream
 
-The fork's sources, and what has already been taken from each, are recorded under "Fork lineage" in `AGENTS.md`. That **record** is the source of truth for what's in. Commit IDs change on every cherry-pick and on the typstyle pass, so `git log main..fork/main` always lists all of joelfischerr's commits, including ported ones.
+This repo no longer merges its sources. It ports a change by hand, when it's wanted, into its own code layout. What has been taken from each source, and what was left out on purpose, is the **record** under "Fork lineage" in `AGENTS.md`: the source of truth for what's in. Git can't tell, because a port gets a new commit ID, so `git log main..upstream/main` and `git log main..fork/main` keep listing ported commits.
 
 ## Steps
 
-1. **Fetch.** `git fetch upstream && git fetch fork`. For an upstream PR, also run `git fetch upstream pull/<n>/head:refs/remotes/upstream/pr/<n>`, and confirm on GitHub (`gh pr view` or the PR page) that it's still unmerged. Done when the source ref resolves.
+1. **Fetch.** `git fetch upstream && git fetch fork`. For an upstream PR, also run `git fetch upstream pull/<n>/head:refs/remotes/upstream/pr/<n>`, and confirm with `gh pr view <n> --repo stuxf/basic-typst-resume-template` that it's still open. Done when the source ref resolves.
 
-2. **Pick the delta.**
-   - Upstream: `git log --oneline main..upstream/main`. If it's empty, report that the fork is in sync and stop.
+2. **List the candidates.**
+   - Upstream: `git log --oneline main..upstream/main`.
    - Upstream PR: `git log --oneline upstream/main..upstream/pr/<n>`.
-   - joelfischerr: `git log --oneline main..fork/main`, minus the commits the record lists as taken or not taken.
+   - joelfischerr: `git log --oneline main..fork/main`.
 
-   Done when every incoming commit is named, and every commit left out has a reason.
+   Drop every commit the record lists as taken or not taken. If none is left, report that nothing is new and stop. Done when every remaining commit is named.
 
-3. **Branch** off `main`: `chore/sync-upstream`, `feat/upstream-pr-<n>`, or `feat/port-<topic>`.
+3. **Choose with the user.** Summarize what each candidate changes, and ask which to port. Done when every candidate is marked port or skip, each skip with a reason.
 
-4. **Bring it in.**
-   - Upstream: `git merge --no-ff upstream/main`. Merging keeps a shared base with stuxf, so the next sync only carries new commits.
-   - PR or fork commits: `git cherry-pick -x <sha>…`. `-x` records the source commit, and git keeps the original author.
+4. **Branch** off `main`, named for what the port brings: `feat/<topic>` or `fix/<topic>`.
 
-5. **Resolve conflicts.** The rule is **upstream wins**: take upstream's version of shared code, then re-apply the fork's features on top of it (`profile-image` beside the header, `nationality`, en-dash dates). The fork defaults listed in `AGENTS.md` (ragged-right text, the starter template with photo) keep the fork's side. Files only the fork has keep the fork's version: `prek.toml`, `cliff.toml`, `.cliffignore`, the README fork notes, and CHANGELOG `[Unreleased]`. In `typst.toml`, keep both sides' `exclude` entries, and accept upstream's `version`. `just check` requires the import in `template/main.typ` to match that version. Done when `git grep -n '^<<<<<<<'` finds nothing and `git diff --check` is clean.
+5. **Port each change.** Read it with `git show <sha>`, find where that code lives here (`AGENTS.md` "Architecture"), and write the change there, in this repo's conventions and keeping the deliberate differences listed under "Fork lineage". A file that still matches upstream's, such as `scripts/publish`, can take `git cherry-pick -x <sha>` instead. Done when the ported behavior is in place and `just fmt` leaves no diff.
 
-6. **Format.** Run `just fmt`, because upstream code isn't typstyle-formatted. Commit the result on its own as `style: format upstream changes with typstyle`.
+6. **Verify.** Run `just ci`. For each failing visual test, open `tests/<name>/diff/`; for each failing ATS snapshot, read its diff. Match every change to the ported commit, and run `just update <name>` or `just ats-update` only for changes the port intends. Done when `just ci` passes and every regenerated reference and snapshot is explained.
 
-7. **Verify.** Run `just ci`. For each failing visual test, open `tests/<name>/diff/` and match the change to an incoming commit. Run `just update <name>` only for changes that commit intends, and name the commit in your message. Done when `just ci` passes and every regenerated reference is explained.
+7. **Commit** with a Conventional message (`AGENTS.md` "Commit messages") that says what the change does here, and a trailer naming its source: `Ported-from: stuxf/basic-typst-resume-template@<sha>` (or `#<pr>`, or `joelfischerr/basic-typst-resume-template@<sha>`).
 
-8. **Write Conventional messages.** git-cliff skips upstream's mostly non-conventional messages, so the fork's messages have to carry the changelog:
-   - Merge commit: summarize what the sync brings, e.g. `feat: merge upstream v0.2.11 (link prefixes for dblp and codeberg)`.
-   - Cherry-picks: reword each one (`git commit --amend`) and keep its `(cherry picked from …)` line.
+8. **Update the record.** Add each ported commit or PR to "Taken" and each skipped one to "Not taken", under "Fork lineage" in `AGENTS.md`. Done when every candidate from step 2 appears in one of the lists.
 
-9. **Update the record.** In `AGENTS.md` "Fork lineage", add each ported commit or PR to "Taken" and each deliberately skipped one to "Not taken". Done when every commit from step 2 appears in one of the two lists.
-
-10. **Hand off.** Ask before pushing, then open a PR into `main`.
+9. **Hand off.** Ask before pushing, then open a PR into `main`.

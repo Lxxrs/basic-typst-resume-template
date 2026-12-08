@@ -2,12 +2,13 @@
 """Check what an ATS reads: compare the text PDF extractors read with snapshots.
 
 Renders the packaged starter template, once more in each other language of
-src/lang/ (template-<lang>), and every visual test (tests/<name>/ with a ref/
-folder) to PDF, extracts the text with poppler's pdftotext, once in reading
-order and once with -layout, and with pdfminer, plus the link targets with
-pdfinfo -url, and compares them with the committed snapshots in
-tests/ats/<name>.raw.txt, <name>.layout.txt, <name>.pdfminer.txt and
-<name>.links.txt. pdfminer (run with uvx) is a second, independent extractor,
+src/lang/ (template-<lang>), and every visual test (a folder under tests/
+with a ref/ folder, e.g. tests/contact/icons/) to PDF, extracts the text with
+poppler's pdftotext, once in reading order and once with -layout, and with
+pdfminer, plus the link targets with pdfinfo -url, and compares them with the
+committed snapshots in tests/ats/<name>.raw.txt, <name>.layout.txt,
+<name>.pdfminer.txt and <name>.links.txt. A test's name is its folder's path
+under tests/, so the snapshots mirror the tests (tests/ats/contact/icons.raw.txt). pdfminer (run with uvx) is a second, independent extractor,
 which groups text differently from poppler. The links matter because the
 visible text is not the full address: "github.com/stuxf" links to
 https://github.com/stuxf, and a Signal username to its signal.me link.
@@ -30,7 +31,7 @@ Two checks run on every PDF regardless of the snapshots:
 And one on the template: with contact icons, pdftotext and pdfminer read the
 same words in the same order as with `contact-icons: false`. Icons leave gaps in the
 contact line that would split it into blocks, which the package bridges with
-an invisible "|" (see contact-icon in src/resume.typ).
+an invisible "|" (see contact-icon in src/contact.typ).
 """
 
 import difflib
@@ -120,12 +121,13 @@ def main() -> None:
                 variant = project / f"main-{code}.typ"
                 variant.write_text(main.replace('lang: "en",', f'lang: "{code}",'), encoding="utf-8")
                 targets[f"template-{code}"] = (project, variant)
-        for test in sorted((ROOT / "tests").glob("*/test.typ")):
+        for test in sorted((ROOT / "tests").glob("**/test.typ")):
             if (test.parent / "ref").is_dir():
-                targets[test.parent.name] = (ROOT, test)
+                targets[test.parent.relative_to(ROOT / "tests").as_posix()] = (ROOT, test)
 
         def compile_pdf(name: str, root: Path, source: Path) -> Path:
-            pdf = temporary / f"{name}.pdf"
+            pdf = temporary / "pdf" / f"{name}.pdf"
+            pdf.parent.mkdir(parents=True, exist_ok=True)
             result = subprocess.run(
                 [compiler, "compile", "--root", str(root), "--package-path", str(packages),
                  "--package-cache-path", str(temporary / "cache"), "--ignore-system-fonts",
@@ -167,7 +169,7 @@ def main() -> None:
                 actual = normalize(extracted)
                 snapshot = SNAPSHOTS / f"{name}.{mode}.txt"
                 if update:
-                    snapshot.parent.mkdir(exist_ok=True)
+                    snapshot.parent.mkdir(parents=True, exist_ok=True)
                     snapshot.write_text(actual, encoding="utf-8")
                     continue
                 expected = snapshot.read_text(encoding="utf-8") if snapshot.exists() else ""
@@ -181,11 +183,15 @@ def main() -> None:
         if update and failures:
             sys.exit("ATS checks failed:\n" + "\n".join(failures))
         if update:
-            stale = {path for path in SNAPSHOTS.glob("*.txt")} - {
+            stale = {path for path in SNAPSHOTS.rglob("*.txt")} - {
                 SNAPSHOTS / f"{name}.{mode}.txt" for name in targets for mode in MODES
             }
             for path in stale:
                 path.unlink()
+            # Folders of removed tests, deepest first.
+            for folder in sorted((path for path in SNAPSHOTS.rglob("*") if path.is_dir()), reverse=True):
+                if not any(folder.iterdir()):
+                    folder.rmdir()
             print(f"Updated {len(targets) * len(MODES)} ATS snapshots in {SNAPSHOTS.relative_to(ROOT)}")
         elif failures:
             sys.exit(

@@ -1,10 +1,8 @@
-/*
- * Package Entrypoint, links only to resume.typ for now
- * May add more later if I decide to also add cover letter support
- */
-
-#import "./resume.typ": (
-  certificates, dates-helper, degree, edu, extracurriculars, generic-one-by-two, generic-two-by-two, project, resume,
-  role, work,
+// The package's public interface: every name a resume can import, and
+// nothing else. Each comes from the module that holds its code.
+#import "resume.typ": resume
+#import "entries.typ": (
+  certificates, degree, edu, extracurriculars, generic-one-by-two, generic-two-by-two, project, role, work,
 )
-#import "./i18n.typ": section, tr
+#import "dates.typ": dates-helper
+#import "i18n.typ": section, tr
