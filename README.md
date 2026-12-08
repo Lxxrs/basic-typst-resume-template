@@ -63,9 +63,9 @@ A barebones resume in a single file looks like this, which you can use to get st
   margin: 0.5in,
   author-position: left,
   personal-info-position: left,
-  // A circular profile photo to the right of the header. Replace profile.jpg
+  // A circular profile photo to the right of the header. Replace assets/profile.jpg
   // with your own photo, or remove this line for a resume without one.
-  profile-image: read("profile.jpg", encoding: none),
+  profile-image: read("assets/profile.jpg", encoding: none),
   // Uncomment for a job title below your name.
   // jobtitle: "Software Engineer",
 )
@@ -284,13 +284,13 @@ the diameter instead. Text lower than the photo is centered beside it.
 #show: resume.with(
   author: name,
   jobtitle: "Software Engineer",
-  profile-image: read("profile.jpg", encoding: none),
+  profile-image: read("assets/profile.jpg", encoding: none),
   // ... the rest of your options
 )
 ```
 
 `profile-image` defaults to `none` (no photo). The starter template sets it to
-its placeholder `profile.jpg`, so replace that file with your photo, or remove the line.
+its placeholder `assets/profile.jpg`, so replace that file with your photo, or remove the line.
 
 ## License
 
