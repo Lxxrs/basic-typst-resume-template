@@ -31,7 +31,7 @@ Two checks run on every PDF regardless of the snapshots:
 And one on the template: with contact icons, pdftotext and pdfminer read the
 same words in the same order as with `contact-icons: false`. Icons leave gaps in the
 contact line that would split it into blocks, which the package bridges with
-an invisible "|" (see contact-icon in src/resume.typ).
+an invisible "|" (see contact-icon in src/contact.typ).
 """
 
 import difflib
