@@ -123,7 +123,9 @@ itself:
 Dates are translated when you give `dates-helper` a `"YYYY-MM"` string, a
 `datetime`, or `"present"`, as in `dates-helper(start-date: "2023-08", end-date:
 "present")`. Any other text, such as `"Summer 2024"` or `"2025"`, prints as
-you typed it.
+you typed it. For such text in several languages, write it with `tr`:
+`dates-helper(start-date: tr(en: "Summer 2024", de: "Sommer 2024"), end-date:
+"present")`.
 
 `section` prints a section heading in the resume's language, in place of
 `== Heading`: `#section("work")` is Work Experience, Berufserfahrung or
