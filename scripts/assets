@@ -11,17 +11,9 @@ changed the package version in typst.toml, so it moves only with a release:
 re-rendering gives a git diff only when the rendered pages change.
 """
 
-import os
-from pathlib import Path
-import re
-import shutil
 import subprocess
-import sys
-import tempfile
-import tomllib
 
-
-ROOT = Path(__file__).resolve().parent.parent
+from packaged import COMPILER, ROOT, TEMPLATE, packaged, run
 
 
 def version_timestamp() -> str:
@@ -35,39 +27,18 @@ def version_timestamp() -> str:
 
 
 def main() -> None:
-    compiler = os.environ.get("TYPST", "typst")
-    manifest = tomllib.loads((ROOT / "typst.toml").read_text(encoding="utf-8"))
-    package, template = manifest["package"], manifest["template"]
     stamp = version_timestamp()
-    subprocess.run([compiler, "--version"], check=True)
+    subprocess.run([COMPILER, "--version"], check=True)
 
-    with tempfile.TemporaryDirectory(prefix="typst-assets-") as temporary:
-        temporary = Path(temporary)
-        packages = temporary / "packages"
-        subprocess.run([str(ROOT / "scripts/package"), str(packages / "preview")], check=True)
-        project = temporary / "project"
-        shutil.copytree(packages / "preview" / package["name"] / package["version"] / template["path"], project)
-        entrypoint = project / template["entrypoint"]
-
-        def render(source: Path, output: str, *options: str) -> None:
-            result = subprocess.run(
-                [compiler, "compile", "--root", str(project), "--package-path", str(packages),
-                 "--package-cache-path", str(temporary / "cache"), "--ignore-system-fonts",
-                 "--creation-timestamp", stamp, "--diagnostic-format", "short",
-                 *options, str(source), str(ROOT / output)],
-                capture_output=True, text=True,
-            )
-            if result.returncode or re.search(r"(?:^|\s)warning:", result.stderr):
-                raise ValueError(f"rendering {output} failed (warnings are errors):\n{result.stderr}")
+    with packaged("typst-assets-") as package:
+        def render(output: str, *options: str) -> None:
+            package.compile(output, package.entrypoint, ROOT / output, "--creation-timestamp", stamp, *options)
             print(f"Rendered {output}")
 
-        render(entrypoint, template["thumbnail"], "--pages", "1", "--ppi", "250")
-        render(entrypoint, "example-resume.pdf")
-        render(entrypoint, "example-resume.svg", "--pages", "1")
+        render(TEMPLATE["thumbnail"], "--pages", "1", "--ppi", "250")
+        render("example-resume.pdf")
+        render("example-resume.svg", "--pages", "1")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
-        sys.exit(f"Rendering assets failed: {error}")
+    run(main, "Rendering assets failed")
