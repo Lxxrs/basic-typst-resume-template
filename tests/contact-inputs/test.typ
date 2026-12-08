@@ -1,6 +1,7 @@
-#import "../../src/resume.typ": (
-  bluesky-item, google-scholar-item, mastodon-item, matrix-item, messenger-item, profile-item, threema-item, web-link,
+#import "../../src/contact.typ": (
+  bluesky-item, google-scholar-item, mastodon-item, matrix-item, messenger-item, profile-item, threema-item,
 )
+#import "../../src/links.typ": web-link
 
 // Every accepted input form of a contact field gives the same link and shown text.
 #let check(item, dest, shown) = {

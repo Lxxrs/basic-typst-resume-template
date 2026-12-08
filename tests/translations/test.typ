@@ -1,5 +1,6 @@
 // The rules behind tr, section and the package's words in each language.
-#import "../../src/i18n.typ": format-date, languages, pick, translation
+#import "../../src/dates.typ": format-date
+#import "../../src/i18n.typ": languages, pick, translation
 #import "../../src/lib.typ": dates-helper, tr
 
 // tr and section(en: ...) pick the resume's language, else English, else the
