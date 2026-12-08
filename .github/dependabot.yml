@@ -1,0 +1,16 @@
+# Opens one pull request a week when actions used in the workflows have new
+# releases. setup-uv and setup-tytanic are pinned to exact releases (setup-uv
+# has published no major-version tags since v8), so they don't update without it.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
+    # A Conventional Commits type, so git-cliff files the update under
+    # Miscellaneous Tasks.
+    commit-message:
+      prefix: ci
