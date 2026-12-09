@@ -49,19 +49,8 @@
  * Text that differs by language goes in tr(en: …, de: …, id: …): a title, a
  * part of a line, or an entry's bullets. A language without its own text gets
  * the English one. In a resume in one language, write the text without tr.
- * You can use the specific formatting functions if needed
- * The following formatting functions are listed below
- * #edu(dates: "", degree: "", gpa: "", institution: "", location: "", consistent: false)
- * #degree(dates: "", degree: "", gpa: "") for a further degree, directly below an edu
- * #work(company: "", dates: "", location: "", title: "", company-first: false)
- * #role(dates: "", title: "") for a further role, below a company-first work
- * #project(dates: "", name: "", role: "", url: "")
- * certificates(name: "", issuer: "", url: "", date: "")
- * #extracurriculars(activity: "", dates: "")
- * #dates-helper(start-date: "2023-08", end-date: "present") gives "Aug 2023 – Present" in the resume's language
- * There are also the following generic functions that don't apply any formatting
- * #generic-two-by-two(top-left: "", top-right: "", bottom-left: "", bottom-right: "")
- * #generic-one-by-two(left: "", right: "")
+ * The package's README lists every entry (edu, work, project, …) with its
+ * parts, under Reference.
  */
 
 // The sections, in this order. Uncomment a line for one more section.
