@@ -6,7 +6,7 @@
   author: "Photo Size Example",
   email: "someone@example.org",
   location: "Berlin",
-  profile-image: read("/template/profile.jpg", encoding: none),
+  profile-image: read("/template/assets/profile.svg", encoding: none),
   profile-image-size: 4cm,
 )
 

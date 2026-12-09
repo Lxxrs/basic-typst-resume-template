@@ -6,7 +6,7 @@
   lang: "de",
   location: "Berlin",
   email: "erika@example.org",
-  profile-image: read("/template/profile.jpg", encoding: none),
+  profile-image: read("/template/assets/profile.svg", encoding: none),
 )
 
 #section("education")
