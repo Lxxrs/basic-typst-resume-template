@@ -8,10 +8,11 @@ poppler's pdftotext, once in reading order and once with -layout, and with
 pdfminer, plus the link targets with pdfinfo -url, and compares them with the
 committed snapshots in tests/ats/<name>.raw.txt, <name>.layout.txt,
 <name>.pdfminer.txt and <name>.links.txt. A test's name is its folder's path
-under tests/, so the snapshots mirror the tests (tests/ats/contact/icons.raw.txt). pdfminer (run with uvx) is a second, independent extractor,
-which groups text differently from poppler. The links matter because the
-visible text is not the full address: "github.com/stuxf" links to
-https://github.com/stuxf, and a Signal username to its signal.me link.
+under tests/, so the snapshots mirror the tests
+(tests/ats/contact/icons.raw.txt). pdfminer (run with uvx) is a second,
+independent extractor, which groups text differently from poppler. The links
+matter because the visible text is not the full address: "github.com/stuxf"
+links to https://github.com/stuxf, and a Signal username to its signal.me link.
 
 Usage: scripts/ats [--update]
   --update  rewrite the snapshots instead of comparing them.
@@ -35,18 +36,16 @@ an invisible "|" (see contact-icon in src/contact.typ).
 """
 
 import difflib
-import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
-import tempfile
-import tomllib
 import unicodedata
 
+from packaged import ROOT, Packaged, packaged, run
 
-ROOT = Path(__file__).resolve().parent.parent
+
 SNAPSHOTS = ROOT / "tests" / "ats"
 # pdfminer is a second, independent extractor (pure Python, used by many
 # parsing tools). It groups text differently from poppler, e.g. it splits a
@@ -89,121 +88,111 @@ def normalize(text: str) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
-def main() -> None:
-    update = sys.argv[1:] == ["--update"]
-    if sys.argv[1:] and not update:
-        sys.exit(__doc__)
-    compiler = os.environ.get("TYPST", "typst")
-    manifest = tomllib.loads((ROOT / "typst.toml").read_text(encoding="utf-8"))
-    package, template = manifest["package"], manifest["template"]
+def require_tools() -> None:
     for tool in ("pdftotext", "pdffonts", "pdfinfo"):
         if not shutil.which(tool):
             raise ValueError(f"{tool} not found: install poppler (brew install poppler, apt install poppler-utils)")
     if not shutil.which("uvx"):
         raise ValueError("uvx not found: install uv (https://docs.astral.sh/uv/), which runs pdfminer")
 
-    with tempfile.TemporaryDirectory(prefix="typst-ats-") as temporary:
-        temporary = Path(temporary)
-        packages = temporary / "packages"
-        subprocess.run([str(ROOT / "scripts/package"), str(packages / "preview")], check=True, stdout=subprocess.DEVNULL)
-        project = temporary / "template"
-        shutil.copytree(packages / "preview" / package["name"] / package["version"] / template["path"], project)
 
-        # name -> (root, entrypoint)
-        targets = {"template": (project, project / template["entrypoint"])}
-        # The template once more in every other language of src/lang/, by its
-        # `lang: "en",`.
-        main = (project / template["entrypoint"]).read_text(encoding="utf-8")
-        if main.count('lang: "en",') != 1:
-            raise ValueError('the template must set `lang: "en",` once')
-        for code in sorted(path.stem for path in (ROOT / "src/lang").glob("*.toml")):
-            if code != "en":
-                variant = project / f"main-{code}.typ"
-                variant.write_text(main.replace('lang: "en",', f'lang: "{code}",'), encoding="utf-8")
-                targets[f"template-{code}"] = (project, variant)
-        for test in sorted((ROOT / "tests").glob("**/test.typ")):
-            if (test.parent / "ref").is_dir():
-                targets[test.parent.relative_to(ROOT / "tests").as_posix()] = (ROOT, test)
+def targets(package: Packaged) -> dict[str, tuple[Path, Path]]:
+    """Every document to check, by name, with its root and source: the template
+    in each language, and every visual test, named by its path under tests/."""
+    found = {name: (package.project, source) for name, source in package.languages().items()}
+    for test in sorted((ROOT / "tests").glob("**/test.typ")):
+        if (test.parent / "ref").is_dir():
+            found[test.parent.relative_to(ROOT / "tests").as_posix()] = (ROOT, test)
+    return found
 
-        def compile_pdf(name: str, root: Path, source: Path) -> Path:
-            pdf = temporary / "pdf" / f"{name}.pdf"
-            pdf.parent.mkdir(parents=True, exist_ok=True)
-            result = subprocess.run(
-                [compiler, "compile", "--root", str(root), "--package-path", str(packages),
-                 "--package-cache-path", str(temporary / "cache"), "--ignore-system-fonts",
-                 "--pdf-standard", "ua-1", "--diagnostic-format", "short", str(source), str(pdf)],
-                capture_output=True, text=True,
+
+def compile_pdf(package: Packaged, name: str, root: Path, source: Path) -> Path:
+    pdf = package.temporary / "pdf" / f"{name}.pdf"
+    pdf.parent.mkdir(parents=True, exist_ok=True)
+    package.compile(name, source, pdf, "--pdf-standard", "ua-1", root=root, strict=False)
+    return pdf
+
+
+def words(pdf: Path, mode: str) -> list[str]:
+    return subprocess.run(MODES[mode](str(pdf)), check=True, capture_output=True, text=True).stdout.split()
+
+
+def icon_check(package: Packaged) -> list[str]:
+    """The template's text reads the same with contact icons as without them."""
+    with_icons = package.entrypoint.read_text(encoding="utf-8")
+    if "contact-icons: true," not in with_icons:
+        raise ValueError("the template must set `contact-icons: true,` for the icon check")
+    plain = package.project / "plain.typ"
+    plain.write_text(with_icons.replace("contact-icons: true,", "contact-icons: false,"), encoding="utf-8")
+    plain_pdf = compile_pdf(package, "template-plain", package.project, plain)
+    icons_pdf = compile_pdf(package, "template", package.project, package.entrypoint)
+    failures = []
+    for mode in ("raw", "pdfminer"):
+        expected_words, actual_words = words(plain_pdf, mode), words(icons_pdf, mode)
+        if actual_words != expected_words:
+            failures.append(
+                f"template: with contact icons, {mode} reads different text than without them:\n"
+                + "\n".join(difflib.unified_diff(expected_words, actual_words, "without icons", "with icons", lineterm="", n=2))
             )
-            if result.returncode:
-                raise ValueError(f"compiling {name} failed:\n{result.stderr}")
-            return pdf
+    return failures
 
-        def words(pdf: Path, mode: str) -> list[str]:
-            return subprocess.run(MODES[mode](str(pdf)), check=True, capture_output=True, text=True).stdout.split()
 
-        failures = []
-        entrypoint = targets["template"][1]
-        with_icons = entrypoint.read_text(encoding="utf-8")
-        if "contact-icons: true," not in with_icons:
-            raise ValueError("the template must set `contact-icons: true,` for the icon check")
-        plain = project / "plain.typ"
-        plain.write_text(with_icons.replace("contact-icons: true,", "contact-icons: false,"), encoding="utf-8")
-        plain_pdf = compile_pdf("template-plain", project, plain)
-        icons_pdf = compile_pdf("template", project, entrypoint)
-        for mode in ("raw", "pdfminer"):
-            expected_words, actual_words = words(plain_pdf, mode), words(icons_pdf, mode)
-            if actual_words != expected_words:
-                failures.append(
-                    f"template: with contact icons, {mode} reads different text than without them:\n"
-                    + "\n".join(difflib.unified_diff(expected_words, actual_words, "without icons", "with icons", lineterm="", n=2))
-                )
-
-        for name, (root, source) in targets.items():
-            pdf = compile_pdf(name, root, source)
-            for problem in font_problems(pdf):
-                failures.append(f"{name}: {problem}")
-            for mode, command in MODES.items():
-                extracted = subprocess.run(command(str(pdf)), check=True, capture_output=True, text=True).stdout
-                if mode == "raw" and (odd := odd_characters(extracted)):
-                    failures.append(f"{name}: unreadable characters {', '.join(odd)}")
-                actual = normalize(extracted)
-                snapshot = SNAPSHOTS / f"{name}.{mode}.txt"
-                if update:
-                    snapshot.parent.mkdir(parents=True, exist_ok=True)
-                    snapshot.write_text(actual, encoding="utf-8")
-                    continue
-                expected = snapshot.read_text(encoding="utf-8") if snapshot.exists() else ""
-                if actual != expected:
-                    failures.append(f"{snapshot.relative_to(ROOT)} differs")
-                    sys.stdout.writelines(difflib.unified_diff(
-                        expected.splitlines(keepends=True), actual.splitlines(keepends=True),
-                        str(snapshot.relative_to(ROOT)), "pdftotext output",
-                    ))
-
-        if update and failures:
-            sys.exit("ATS checks failed:\n" + "\n".join(failures))
+def check(package: Packaged, name: str, root: Path, source: Path, update: bool) -> list[str]:
+    """Compile one document, check its fonts and characters, and compare its
+    text with the snapshots, or rewrite them with update."""
+    pdf = compile_pdf(package, name, root, source)
+    failures = [f"{name}: {problem}" for problem in font_problems(pdf)]
+    for mode, command in MODES.items():
+        extracted = subprocess.run(command(str(pdf)), check=True, capture_output=True, text=True).stdout
+        if mode == "raw" and (odd := odd_characters(extracted)):
+            failures.append(f"{name}: unreadable characters {', '.join(odd)}")
+        actual = normalize(extracted)
+        snapshot = SNAPSHOTS / f"{name}.{mode}.txt"
         if update:
-            stale = {path for path in SNAPSHOTS.rglob("*.txt")} - {
-                SNAPSHOTS / f"{name}.{mode}.txt" for name in targets for mode in MODES
-            }
-            for path in stale:
-                path.unlink()
-            # Folders of removed tests, deepest first.
-            for folder in sorted((path for path in SNAPSHOTS.rglob("*") if path.is_dir()), reverse=True):
-                if not any(folder.iterdir()):
-                    folder.rmdir()
-            print(f"Updated {len(targets) * len(MODES)} ATS snapshots in {SNAPSHOTS.relative_to(ROOT)}")
-        elif failures:
-            sys.exit(
-                "ATS checks failed:\n" + "\n".join(failures)
-                + "\nIf a snapshot change is intended, run `just ats-update`."
-            )
-        else:
-            print(f"ATS text matches all {len(targets) * len(MODES)} snapshots; fonts and characters are readable")
+            snapshot.parent.mkdir(parents=True, exist_ok=True)
+            snapshot.write_text(actual, encoding="utf-8")
+            continue
+        expected = snapshot.read_text(encoding="utf-8") if snapshot.exists() else ""
+        if actual != expected:
+            failures.append(f"{snapshot.relative_to(ROOT)} differs")
+            sys.stdout.writelines(difflib.unified_diff(
+                expected.splitlines(keepends=True), actual.splitlines(keepends=True),
+                str(snapshot.relative_to(ROOT)), "pdftotext output",
+            ))
+    return failures
+
+
+def remove_stale(names: list[str]) -> None:
+    """Delete the snapshots of documents no longer checked, and the folders
+    of removed tests, deepest first."""
+    kept = {SNAPSHOTS / f"{name}.{mode}.txt" for name in names for mode in MODES}
+    for path in set(SNAPSHOTS.rglob("*.txt")) - kept:
+        path.unlink()
+    for folder in sorted((path for path in SNAPSHOTS.rglob("*") if path.is_dir()), reverse=True):
+        if not any(folder.iterdir()):
+            folder.rmdir()
+
+
+def main() -> None:
+    update = sys.argv[1:] == ["--update"]
+    if sys.argv[1:] and not update:
+        sys.exit(__doc__)
+    require_tools()
+    with packaged("typst-ats-", quiet=True) as package:
+        found = targets(package)
+        failures = icon_check(package)
+        for name, (root, source) in found.items():
+            failures += check(package, name, root, source, update)
+    count = len(found) * len(MODES)
+    if failures:
+        hint = "" if update else "\nIf a snapshot change is intended, run `just ats-update`."
+        sys.exit("ATS checks failed:\n" + "\n".join(failures) + hint)
+    if update:
+        remove_stale(list(found))
+        print(f"Updated {count} ATS snapshots in {SNAPSHOTS.relative_to(ROOT)}")
+    else:
+        print(f"ATS text matches all {count} snapshots; fonts and characters are readable")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
-        sys.exit(f"ATS check failed: {error}")
+    run(main, "ATS check failed")

@@ -5,3 +5,6 @@
 
 # Personal Claude Code settings
 /.claude/settings.local.json
+
+# Python's bytecode cache, from the scripts importing scripts/packaged.py
+__pycache__/
